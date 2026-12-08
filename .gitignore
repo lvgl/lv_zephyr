@@ -8,6 +8,9 @@ build_*/
 build-*/
 
 # IDE / tooling
-.vscode/
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 .idea/
 __pycache__/

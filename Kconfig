@@ -14,16 +14,16 @@ config UI_HOR_RES
 	default 800
 	help
 		Width of the UI in pixels. The LVGL Editor sets it from the
-		project's resolution. The display size itself comes from the
-		devicetree.
+		project's resolution. Defined so the build accepts the value; this
+		project doesn't use it. The display size comes from the devicetree.
 
 config UI_VER_RES
 	int "Vertical resolution of the UI"
 	default 480
 	help
 		Height of the UI in pixels. The LVGL Editor sets it from the
-		project's resolution. The display size itself comes from the
-		devicetree.
+		project's resolution. Defined so the build accepts the value; this
+		project doesn't use it. The display size comes from the devicetree.
 endmenu
 
 source "Kconfig.zephyr"

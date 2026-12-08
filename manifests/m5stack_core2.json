@@ -1,5 +1,5 @@
 {
-    "name": "Zephyr M5Stack Core 2",
+    "name": "M5Stack Core2 (Zephyr)",
     "groups": [
         "Zephyr",
         "Espressif"
@@ -31,7 +31,7 @@
             "Touch Pad": "Capacitive"
         }
     },
-    "description": "The Zephyr RTOS is a open source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. The M5Stack Core2 is an ESP32-based development kit with a built-in 2\" capacitive touch screen. This option creates a Zephyr project for the M5Stack Core2 based on the Zephyr LVGL module and a basic directory structure for your custom LVGL app.",
+    "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. The M5Stack Core2 is an ESP32-based development kit with a built-in 2\" capacitive touch screen. This option creates a Zephyr project for the M5Stack Core2 based on the Zephyr LVGL module and a basic directory structure for your custom LVGL app.",
     "short_description": "Zephyr RTOS project for M5Stack Core 2 with LVGL",
     "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [

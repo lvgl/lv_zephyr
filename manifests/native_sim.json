@@ -1,5 +1,5 @@
 {
-    "name": "Zephyr Simulator",
+    "name": "Simulator (Zephyr)",
     "groups": [
         "Zephyr"
     ],
@@ -16,7 +16,7 @@
             "Resolution": "480x272"
         }
     },
-    "description": "The Zephyr RTOS is a open source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This option builds the Zephyr application for native_sim, which runs on your Linux PC in an SDL window. No hardware is needed, and the code runs on the boards of this project without changes.",
+    "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This option builds the Zephyr application for native_sim, which runs on your Linux PC in an SDL window. No hardware is needed, and the code runs on the boards of this project without changes.",
     "short_description": "Run the Zephyr RTOS project with LVGL on your PC.",
     "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [

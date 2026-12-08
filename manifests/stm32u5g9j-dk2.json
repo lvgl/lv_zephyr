@@ -1,5 +1,5 @@
 {
-    "name": "Zephyr ST STM32U5G9J-DK2",
+    "name": "STM32U5G9J-DK2 (Zephyr)",
     "groups": [
         "Zephyr",
         "ST"
@@ -31,7 +31,7 @@
             "Touch Pad": "Capacitive"
         }
     },
-    "description": "The Zephyr RTOS is a open source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This STM32U5 series devboard is part of the family of ultra low power ST MCUs. It has a large amount of internal memory and the embedded Neo-Chrom GPU which accelerates LVGL rendering. With such a large internal SRAM, direct double buffering is possible at the great speed of internal SRAM.",
+    "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This STM32U5 series devboard is part of the family of ultra low power ST MCUs. It has a large amount of internal memory and the embedded Neo-Chrom GPU which accelerates LVGL rendering. With such a large internal SRAM, direct double buffering is possible at the great speed of internal SRAM.",
     "short_description": "Zephyr RTOS project for STM32U5G9J-DK2 with LVGL",
     "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [

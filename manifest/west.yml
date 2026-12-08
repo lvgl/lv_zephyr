@@ -26,16 +26,19 @@ manifest:
       url-base: https://github.com/zephyrproject-rtos
 
   projects:
-    # LVGL — checked out as a standalone dependency directly from the
-    # upstream LVGL repository instead of through Zephyr's manifest, so the
-    # version is yours to choose.
+    # LVGL — checked out as a standalone dependency instead of through
+    # Zephyr's manifest, so the version is yours to choose.
     #
-    # By default `revision` points to the exact commit the pinned Zephyr
-    # release bundles (v9.5.0 for Zephyr v4.4.0 — see the `lvgl` entry in
+    # By default it points to the exact commit the pinned Zephyr release
+    # bundles (v9.6.0 for Zephyr v4.5.0 — see the `lvgl` entry in
     # deps/zephyr/west.yml; keep the two in sync when bumping Zephyr).
+    # That commit is v9.6.0 plus Zephyr's Kconfig.defaults, which passes
+    # board/SoC defaults (color format, GPU draw units) to LVGL, so it is
+    # fetched from Zephyr's LVGL fork.
     #
-    # To use your own LVGL version instead, replace `revision` with any tag,
-    # branch or commit SHA from https://github.com/lvgl/lvgl, e.g.:
+    # To use your own LVGL version instead, set `url` to
+    # https://github.com/lvgl/lvgl and `revision` to any tag, branch or
+    # commit SHA from it, e.g.:
     #
     #   revision: v9.4.0     # a release tag
     #   revision: master     # the development branch
@@ -45,13 +48,13 @@ manifest:
     # against the bundled LVGL version, so versions far away from the
     # default may need glue adjustments.
     - name: lvgl
-      url: https://github.com/lvgl/lvgl
-      revision: 85aa60d18b3d5e5588d7b247abf90198f07c8a63  # == v9.5.0, bundled with Zephyr v4.4.0
+      url: https://github.com/zephyrproject-rtos/lvgl
+      revision: c9ffd4692de246eb911c7ba49b78a331b2c63c74  # v9.6.0 + Zephyr glue, bundled with Zephyr v4.5.0
       path: deps/modules/lib/gui/lvgl
 
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: v4.4.0
+      revision: v4.5.0
       import:
         # Keep Zephyr and all modules grouped under deps/ in the workspace.
         path-prefix: deps

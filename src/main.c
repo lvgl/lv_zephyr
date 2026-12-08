@@ -9,33 +9,18 @@
 #include <lvgl.h>
 #include <lvgl_mem.h>
 #include <lvgl_zephyr.h>
-#include <lv_demos.h>
 #include <stdio.h>
 
-#include "intro.h"
+#if HAS_UI
+/* Header exported by the LVGL Pro Editor into the ui/ folder */
+#include "ui.h"
+#else
+#include <lv_demos.h>
+#endif
 
 #define LOG_LEVEL CONFIG_LOG_DEFAULT_LEVEL
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(app);
-
-#define INTRO_DURATION_MS CONFIG_APP_INTRO_DURATION_MS
-
-/* Creates the main application screen and populates it without loading it. */
-static lv_obj_t *create_ui(void)
-{
-	lv_obj_t *scr = lv_obj_create(NULL);
-	/* Replace this demo with your own UI code */
-	lv_demo_widgets_with_args(&(lv_demo_args_t){ .parent = scr });
-	return scr;
-}
-
-/* Switches to the demo screen stored in timer user_data. */
-static void switch_timer_cb(lv_timer_t *timer)
-{
-	lv_obj_t *demo_scr = lv_timer_get_user_data(timer);
-	lv_timer_delete(timer);
-	lv_screen_load(demo_scr);
-}
 
 int main(void)
 {
@@ -53,10 +38,21 @@ int main(void)
 	 * shell or a rendering workqueue.
 	 */
 	lvgl_lock();
-	lv_obj_t *demo_scr = create_ui();
-	lv_obj_t *intro_scr = intro_start();
-	lv_screen_load(intro_scr);
-	lv_timer_create(switch_timer_cb, INTRO_DURATION_MS, demo_scr);
+#if HAS_UI
+	/* Initialize the UI exported from the LVGL Pro Editor.
+	 * "A:" is the path of the file-based assets (images, fonts), if any.
+	 */
+	ui_init("A:");
+
+	/* Load one of your screens, e.g.:
+	 *     lv_screen_load(screen_1_create());
+	 */
+#else
+	/* No UI exported yet: run the widgets demo.
+	 * Export your UI from the LVGL Pro Editor into ui/ to see it here.
+	 */
+	lv_demo_widgets();
+#endif
 #ifndef CONFIG_LV_Z_RUN_LVGL_ON_WORKQUEUE
 	lv_timer_handler();
 #endif

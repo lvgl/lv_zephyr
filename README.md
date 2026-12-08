@@ -40,18 +40,7 @@ cd lv_zephyr
 # and download Zephyr + modules into deps/
 west init -l manifest
 west update
-west patch apply   # re-apply local fixes to deps/ (see manifest/zephyr/patches.yml)
 ```
-
-> [!NOTE]
-> Run `west patch apply` after every `west update`. Because `deps/` is
-> git-ignored and re-downloaded by west, fixes we carry on top of upstream
-> Zephyr/modules live as patches in
-> [manifest/zephyr/patches.yml](manifest/zephyr/patches.yml) and must be
-> re-applied. Currently this fixes a Renesas DRW (Dave2D) driver compile
-> error under GCC 14 that otherwise breaks all three EK-RA board builds.
-> `west patch apply` is not idempotent — if a patch is already applied it
-> errors out; run `west patch clean` first (or re-run `west update`) to reset.
 
 Everything stays inside your clone: the code you edit is tracked by git, and
 everything west downloads goes to the git-ignored `deps/` folder:
@@ -59,9 +48,12 @@ everything west downloads goes to the git-ignored `deps/` folder:
 ```
 lv_zephyr/            # your clone — the whole workspace lives in here
 ├── CMakeLists.txt    # application build
-├── prj.conf          # Zephyr + LVGL configuration
+├── prj.conf          # Zephyr configuration
+├── ui.conf           # LVGL configuration, written by the LVGL Pro Editor
+├── configs/          # the LVGL options the Editor turns into ui.conf
 ├── boards/           # per-board defaults (.cmake), Kconfig (.conf) and DTS overlays (.overlay)
 ├── src/main.c        # application entry point
+├── ui/               # your UI, e.g. exported from the LVGL Pro Editor
 ├── manifest/west.yml # west manifest: pins Zephyr and the modules to fetch
 └── deps/             # auto-downloaded by west — git-ignored, don't edit
     ├── zephyr/       # Zephyr RTOS
@@ -86,7 +78,20 @@ clicks act as touch input, and the Zephyr shell is available in the terminal.
 
 ## Run on a development board
 
-For supported boards, build commands, and hardware details see [BOARDS.md](BOARDS.md).
+| Board | Build command |
+|-------|---------------|
+| [EK-RA8D1](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8d1-evaluation-kit-ra8d1-mcu-group) | `west build -p -b ek_ra8d1` |
+| [EK-RA6M3](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra6m3-evaluation-kit-ra6m3-mcu-group) | `west blobs fetch hal_renesas`, then `west build -p -b ek_ra6m3` |
+| [EK-RA8D2](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8d2-evaluation-kit-ra8d2-mcu-group) | `west build -p -b ek_ra8d2/r7ka8d2kflcac/cm85` |
+| [STM32U5G9J-DK2](https://www.st.com/en/evaluation-tools/stm32u5g9j-dk2.html) | `west build -p -b stm32u5g9j_dk2` |
+| [FRDM-MCXN947](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN947) | `west build -p -b frdm_mcxn947/mcxn947/cpu0` |
+| [MIMXRT1170-EVK](https://www.nxp.com/design/design-center/development-boards-and-designs/MIMXRT1170-EVK) | `west build -p -b mimxrt1170_evk@B/mimxrt1176/cm7` |
+| [M5Stack Core2](https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-v1-1) | `west blobs fetch hal_espressif`, then `west build -p -b m5stack_core2/esp32/procpu` |
+
+Boards that need a display shield select it in `boards/<board>.cmake`, so you
+don't need a `--shield` flag. ESP32 builds (M5Stack Core2) also need the
+`esptool` Python package on your PATH. `west packages pip --install` installs
+it with the rest of Zephyr's Python dependencies.
 
 Then flash and (optionally) debug:
 
@@ -95,37 +100,64 @@ west flash
 west debug
 ```
 
+To add another board, add its HAL module to the `name-allowlist` in
+[manifest/west.yml](manifest/west.yml) and run `west update`. Put
+board-specific settings in `boards/<board>.conf` (Kconfig), `boards/<board>.overlay`
+(devicetree) and `boards/<board>.cmake` (CMake variables, such as the default
+`SHIELD`).
+
 ## Make it your own
 
-Start in [src/main.c](src/main.c): replace the `lv_demo_widgets()` call in
-`create_ui()` with your own UI code. The display, input devices and LVGL
-itself are initialized automatically by Zephyr from the devicetree before
-`main()` runs.
+Design your UI in the [LVGL Pro Editor](https://lvgl.io/pro) and export the C
+code into the `ui/` folder. When `ui/CMakeLists.txt` exists, the build links
+the UI and [src/main.c](src/main.c) calls `ui_init()`. To show a screen,
+uncomment the example call in `main.c` and use your screen's create function:
 
-LVGL is configured through Kconfig (`prj.conf` or `west build -t menuconfig`):
-enable widgets, fonts and features there, and tune
-`CONFIG_LV_Z_MEM_POOL_SIZE` / `CONFIG_LV_Z_VDB_SIZE` for performance vs. RAM.
-See the [LVGL on Zephyr documentation](https://lvgl.io/docs/details/integration/rtos/zephyr)
+```c
+lv_screen_load(your_screen_create());
+```
+
+Until `ui/CMakeLists.txt` exists, `main.c` runs the LVGL widgets demo. The display,
+input devices and LVGL itself are initialized automatically by Zephyr from the
+devicetree before `main()` runs.
+
+## Configuration
+
+The configuration is split into three files. Zephyr merges them in this order,
+so a later file wins:
+
+1. [`prj.conf`](prj.conf): Zephyr settings, such as logging, the shell, and the
+   LVGL memory pool (`CONFIG_LV_Z_MEM_POOL_SIZE`).
+2. `boards/<board>.conf`: settings for one board, picked by `-b <board>`.
+3. [`ui.conf`](ui.conf): LVGL options, such as fonts, widgets and monitors.
+
+When you create a project with the LVGL Pro Editor, you pick options, and the
+Editor overwrites `ui.conf` with them. It builds the file from
+[`configs/zephyr.defconfig`](configs/zephyr.defconfig) and the options in
+[`configs/fragments/`](configs/fragments/) (performance monitor, logging,
+asserts, redraw debug). The default `ui.conf` is `zephyr.defconfig` plus the
+performance monitor and the fonts the widgets demo uses.
+
+You can also edit these files by hand, or use `west build -t menuconfig`.
+Tune `CONFIG_LV_Z_MEM_POOL_SIZE` / `CONFIG_LV_Z_VDB_SIZE` for performance vs.
+RAM. See the [LVGL on Zephyr documentation](https://lvgl.io/docs/open/integration/rtos/zephyr)
 for details.
-
-You can design UIs visually with the [LVGL Editor](https://lvgl.io/editor) and
-drop the exported code into `src/`.
 
 ## Choosing the LVGL version
 
-LVGL is checked out as a standalone dependency straight from
-[lvgl/lvgl](https://github.com/lvgl/lvgl), not through Zephyr's manifest.
+LVGL is checked out as a standalone dependency, not through Zephyr's manifest.
 By default it pins the exact commit the bundled Zephyr release ships with
-(v9.5.0 for Zephyr v4.4.0), so out of the box you get the Zephyr-validated
-version — but the choice is yours: set the `revision` of the `lvgl` project
-in [manifest/west.yml](manifest/west.yml) to any tag, branch or commit SHA:
+(LVGL v9.6.0 for Zephyr v4.5.0). That commit is v9.6.0 plus Zephyr's
+`Kconfig.defaults`, so it comes from Zephyr's LVGL fork. To use another
+version, set the `url` and `revision` of the `lvgl` project in
+[manifest/west.yml](manifest/west.yml):
 
 ```yaml
 - name: lvgl
-  url: https://github.com/lvgl/lvgl
-  revision: 85aa60d18b3d5e5588d7b247abf90198f07c8a63  # == v9.5.0, bundled with Zephyr v4.4.0
-  # revision: v9.4.0     # …or a release tag of your choice
-  # revision: master     # …or the development branch
+  url: https://github.com/zephyrproject-rtos/lvgl
+  revision: c9ffd4692de246eb911c7ba49b78a331b2c63c74  # v9.6.0 + Zephyr glue, bundled with Zephyr v4.5.0
+  # url: https://github.com/lvgl/lvgl   # …or upstream LVGL with
+  # revision: master                     # a tag, branch or commit of your choice
   path: deps/modules/lib/gui/lvgl
 ```
 
@@ -137,11 +169,8 @@ pin to match the `lvgl` entry in `deps/zephyr/west.yml`.
 
 ## Customizing the LVGL build
 
-Most of the time you configure LVGL through Kconfig (`prj.conf` or
-`west build -t menuconfig`) — that is the normal, first-choice way to turn
-features, fonts and options on or off.
-
-Occasionally you need to reach past Kconfig into how the LVGL module is
+Kconfig (see [Configuration](#configuration)) is the normal way to configure
+LVGL. Occasionally you need to reach past Kconfig into how the LVGL module is
 *compiled* — for example when running a custom LVGL revision whose file layout
 differs from the one Zephyr bundles (a source it adds or removes), or to force
 a single config value regardless of Kconfig. You can do this **without editing
@@ -205,27 +234,17 @@ The Zephyr release is pinned by the `revision` of the `zephyr` project in
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) builds the
 application for the simulator and every supported board on each pull
-request, and runs a screenshot test: the app is built for native_sim with
-[tests/screenshot.conf](tests/screenshot.conf), run headless, and the
-rendered UI is captured with LVGL's snapshot feature and compared against
-[tests/screenshot-reference.bmp](tests/screenshot-reference.bmp) (small
-tolerance for anti-aliasing differences). To run it locally:
+request, and runs a quick self test: the app is built for native_sim with
+[tests/self_test.conf](tests/self_test.conf) and run headless.
+[tests/self_test.c](tests/self_test.c) checks that the widgets demo's tabview
+fills the display, prints `PASS` or `FAIL`, and exits with 0 or 1. To run it
+locally:
 
 ```sh
-west build -p -b native_sim/native/64 -- -DEXTRA_CONF_FILE=tests/screenshot.conf
+west build -p -b native_sim/native/64 -- -DEXTRA_CONF_FILE=tests/self_test.conf
 SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./build/zephyr/zephyr.exe
-python3 tests/compare_screenshots.py tests/screenshot-reference.bmp screenshot.bmp diff.bmp
 ```
 
-After an intentional UI change, regenerate the reference by replacing
-`tests/screenshot-reference.bmp` with the new `screenshot.bmp` (CI also
-uploads the captured screenshot and a diff visualization as artifacts on
-every run).
-
-## Using the LVGL Project Creator
-
-This repository also serves as the template used by the
-[LVGL project creator](https://lvgl.io/tools/project-creator). Projects
-generated by the creator follow the same workflow as above: inside the
-generated project run `west init -l manifest` and `west update`, then build
-with `west build -p -b <your-board>`.
+CI also builds with [tests/dark-theme.cmake](tests/dark-theme.cmake) as
+`CMAKE_PROJECT_INCLUDE`, runs with `LV_Z_EXPECT_DARK=1`, and checks that the
+screen is dark. This shows the custom-LVGL build hook works.

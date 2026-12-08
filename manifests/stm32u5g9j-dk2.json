@@ -1,25 +1,29 @@
 {
-    "name": "Zephyr ST STM32U5G9J-DK2",
+    "name": "STM32U5G9J-DK2 (Zephyr)",
+    "groups": [
+        "Zephyr",
+        "ST"
+    ],
     "maintainer": "Zephyr",
-    "hostOperatingsystem": [
+    "host_operating_system": [
         "Windows",
         "Linux",
         "MacOS"
     ],
     "environment": [
-        "cmake",
+        "CMake",
         "Linux"
     ],
     "hardware": {
-        "chipVendor": "ST",
+        "chip_vendor": "ST",
         "manufacturer": "ST",
         "specs": {
-            "MCU": "STM32U5G9J (Cotex-M33, 160MHz)",
+            "MCU": "STM32U5G9J (Cortex-M33, 160MHz)",
             "RAM": "3MB (internal only)",
             "Flash": "4MB (internal only)",
             "GPU": "Neo-Chrom (GPU2D), Chrom-Art (DMA2D)",
             "Resolution": "800x480",
-            "Display Size": "5.0\u201d",
+            "Display Size": "5.0”",
             "Interface": "RGB",
             "Color Depth": "24-bit",
             "DPI": "187 px/inch",
@@ -27,34 +31,56 @@
             "Touch Pad": "Capacitive"
         }
     },
-    "description": "The Zephyr RTOS is a open source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This STM32U5 series devboard is part of the family of ultra low power ST MCUs. It has a large amount of internal memory and the embedded Neo-Chrom GPU which accelerates LVGL rendering. With such a large internal SRAM, direct double buffering is possible at the great speed of internal SRAM.",
-    "shortDescription": "Zephyr RTOS project for STM32U5G9J-DK2 with LVGL",
-    "urlToClone": "https://github.com/lvgl/lv_zephyr",
+    "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This STM32U5 series devboard is part of the family of ultra low power ST MCUs. It has a large amount of internal memory and the embedded Neo-Chrom GPU which accelerates LVGL rendering. With such a large internal SRAM, direct double buffering is possible at the great speed of internal SRAM.",
+    "short_description": "Zephyr RTOS project for STM32U5G9J-DK2 with LVGL",
+    "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [
-        "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/zephyr/logo.svg"
+        "https://static.lvgl.io/lvgl_project_creator/meta/images/zephyr/logo.svg",
+        "https://static.lvgl.io/lvgl_project_creator/meta/images/st/logo.svg"
     ],
     "image": "https://raw.githubusercontent.com/lvgl/lv_zephyr/main/board_images/stm32u5g9j_dk2.webp",
-    "branches": [
-        "release/v9.2",
-        "release/v9.3",
-        "release/v9.4"
-    ],
-    "getStartedInstructions": "1. Install the Zephyr prerequisites, west and the Zephyr SDK: `https://docs.zephyrproject.org/latest/develop/getting_started/index.html`.\n2. From the folder that contains this project run `west init -l lv_zephyr` and `west update`.\n3. Build: `west build -p -b stm32u5g9j_dk2 lv_zephyr/application`.\n4. Run `west flash` for flashing and `west debug` for debugging.",
-    "settings": [
+    "get_started_instructions": "1. Install the Zephyr prerequisites, west and the Zephyr SDK: [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html).\n2. In the project folder run `west init -l manifest` and `west update`.\n3. Build: `west build -p -b stm32u5g9j_dk2`.\n4. Run `west flash` for flashing and `west debug` for debugging.",
+    "lvgl_version": "v9.6.0",
+    "ui_folder_path": "ui",
+    "defconfig_output_path": "ui.conf",
+    "configs": [
         {
-            "type": "dropdown",
-            "label": "Show performance monitor",
-            "options": [
-                {
-                    "name": "Yes",
-                    "value": "1",
-                    "default": "true"
-                },
-                {
-                    "name": "No",
-                    "value": "0"
-                }
+            "name": "Zephyr",
+            "description": "LVGL with Zephyr's display and input drivers. Board settings come from prj.conf and boards/.",
+            "defconfigs": [
+                "configs/zephyr.defconfig"
             ]
         }
-    ]
+    ],
+    "common_options": [
+        {
+            "name": "Performance monitor",
+            "description": "Show FPS and CPU usage on the screen.",
+            "defconfigs": [
+                "configs/fragments/perf_monitor.defconfig"
+            ]
+        },
+        {
+            "name": "Logging",
+            "description": "Send LVGL's warnings and errors to Zephyr's log.",
+            "defconfigs": [
+                "configs/fragments/log.defconfig"
+            ]
+        },
+        {
+            "name": "Asserts",
+            "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+            "defconfigs": [
+                "configs/fragments/asserts.defconfig"
+            ]
+        },
+        {
+            "name": "Show redrawn areas",
+            "description": "Draw a random colored overlay on the areas LVGL redraws.",
+            "defconfigs": [
+                "configs/fragments/refr_debug.defconfig"
+            ]
+        }
+    ],
+    "settings": []
 }

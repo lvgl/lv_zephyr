@@ -1,0 +1,70 @@
+{
+    "name": "Simulator (Zephyr)",
+    "groups": [
+        "Zephyr"
+    ],
+    "maintainer": "Zephyr",
+    "host_operating_system": [
+        "Linux"
+    ],
+    "environment": [
+        "CMake",
+        "SDL"
+    ],
+    "hardware": {
+        "specs": {
+            "Resolution": "480x272"
+        }
+    },
+    "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. This option builds the Zephyr application for native_sim, which runs on your Linux PC in an SDL window. No hardware is needed, and the code runs on the boards of this project without changes.",
+    "short_description": "Run the Zephyr RTOS project with LVGL on your PC.",
+    "url_to_clone": "https://github.com/lvgl/lv_zephyr",
+    "logos": [
+        "https://static.lvgl.io/lvgl_project_creator/meta/images/zephyr/logo.svg"
+    ],
+    "image": "https://static.lvgl.io/lvgl_project_creator/meta/images/zephyr/logo.svg",
+    "get_started_instructions": "1. Install the Zephyr prerequisites, west and the Zephyr SDK: [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html).\n2. Install SDL2: `sudo apt install libsdl2-dev` on Ubuntu/Debian.\n3. In the project folder run `west init -l manifest` and `west update`.\n4. Build and run: `west build -p -b native_sim/native/64 -t run`.",
+    "lvgl_version": "v9.6.0",
+    "ui_folder_path": "ui",
+    "defconfig_output_path": "ui.conf",
+    "configs": [
+        {
+            "name": "Zephyr",
+            "description": "LVGL with Zephyr's SDL display and input drivers. Board settings come from prj.conf and boards/.",
+            "defconfigs": [
+                "configs/zephyr.defconfig"
+            ]
+        }
+    ],
+    "common_options": [
+        {
+            "name": "Performance monitor",
+            "description": "Show FPS and CPU usage on the screen.",
+            "defconfigs": [
+                "configs/fragments/perf_monitor.defconfig"
+            ]
+        },
+        {
+            "name": "Logging",
+            "description": "Send LVGL's warnings and errors to Zephyr's log.",
+            "defconfigs": [
+                "configs/fragments/log.defconfig"
+            ]
+        },
+        {
+            "name": "Asserts",
+            "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+            "defconfigs": [
+                "configs/fragments/asserts.defconfig"
+            ]
+        },
+        {
+            "name": "Show redrawn areas",
+            "description": "Draw a random colored overlay on the areas LVGL redraws.",
+            "defconfigs": [
+                "configs/fragments/refr_debug.defconfig"
+            ]
+        }
+    ],
+    "settings": []
+}

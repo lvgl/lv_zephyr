@@ -7,12 +7,6 @@ build/
 build_*/
 build-*/
 
-# Screenshot test output (the reference lives in tests/)
-/screenshot.bmp
-/screenshot-diff.bmp
-/diff.bmp
-tests/*_err.png
-
 # IDE / tooling
 .vscode/
 .idea/

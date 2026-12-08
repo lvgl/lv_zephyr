@@ -1,17 +1,21 @@
 {
     "name": "Zephyr NXP FRDM-MCXN947",
+    "groups": [
+        "Zephyr",
+        "NXP"
+    ],
     "maintainer": "Zephyr",
-    "hostOperatingsystem": [
+    "host_operating_system": [
         "Windows",
         "Linux",
         "MacOS"
     ],
     "environment": [
-        "cmake",
+        "CMake",
         "Linux"
     ],
     "hardware": {
-        "chipVendor": "NXP",
+        "chip_vendor": "NXP",
         "manufacturer": "NXP",
         "specs": {
             "MCU": "MCXN-947",
@@ -19,8 +23,8 @@
             "Flash": "2 MB",
             "GPU": "None",
             "Resolution": "480x320",
-            "Display Size": "3.5\u201d",
-            "Interface": "SPI",
+            "Display Size": "3.5”",
+            "Interface": "8080 parallel (MIPI DBI)",
             "Color Depth": "16-bit",
             "Technology": "LCD",
             "DPI": "128 px/inch",
@@ -28,33 +32,55 @@
         }
     },
     "description": "The Zephyr RTOS is a open source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. The NXP FRDM-MCXN947 is a devboard with an optional LCD add-on board. This option creates a MCU Expresso with LVGL for FRDM-MCXN947 and a basic directory structure for your custom LVGL app. ",
-    "shortDescription": "Zephyr RTOS project for FRDM-MCXN947 with LVGL",
-    "urlToClone": "https://github.com/lvgl/lv_zephyr",
+    "short_description": "Zephyr RTOS project for FRDM-MCXN947 with LVGL",
+    "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [
-        "https://raw.githubusercontent.com/lvgl/project-creator/master/meta/images/zephyr/logo.svg"
+        "https://static.lvgl.io/lvgl_project_creator/meta/images/zephyr/logo.svg",
+        "https://static.lvgl.io/lvgl_project_creator/meta/images/nxp/logo.svg"
     ],
     "image": "https://raw.githubusercontent.com/lvgl/lv_zephyr/main/board_images/frdm_mcxn947.webp",
-    "branches": [
-        "release/v9.2",
-        "release/v9.3",
-        "release/v9.4"
-    ],
-    "getStartedInstructions": "1. Install the Zephyr prerequisites, west and the Zephyr SDK: `https://docs.zephyrproject.org/latest/develop/getting_started/index.html`.\n2. From the folder that contains this project run `west init -l lv_zephyr` and `west update`.\n3. Build: `west build -p -b frdm_mcxn947/mcxn947/cpu0 lv_zephyr/application --shield lcd_par_s035_8080`.\n4. Run `west flash` for flashing and `west debug` for debugging.",
-    "settings": [
+    "get_started_instructions": "1. Install the Zephyr prerequisites, west and the Zephyr SDK: [Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html).\n2. In the project folder run `west init -l manifest` and `west update`.\n3. Build: `west build -p -b frdm_mcxn947/mcxn947/cpu0`.\n4. Run `west flash` for flashing and `west debug` for debugging.",
+    "lvgl_version": "v9.6.0",
+    "ui_folder_path": "ui",
+    "defconfig_output_path": "ui.conf",
+    "configs": [
         {
-            "type": "dropdown",
-            "label": "Show performance monitor",
-            "options": [
-                {
-                    "name": "Yes",
-                    "value": "1",
-                    "default": "true"
-                },
-                {
-                    "name": "No",
-                    "value": "0"
-                }
+            "name": "Zephyr",
+            "description": "LVGL with Zephyr's display and input drivers. Board settings come from prj.conf and boards/.",
+            "defconfigs": [
+                "configs/zephyr.defconfig"
             ]
         }
-    ]
+    ],
+    "common_options": [
+        {
+            "name": "Performance monitor",
+            "description": "Show FPS and CPU usage on the screen.",
+            "defconfigs": [
+                "configs/fragments/perf_monitor.defconfig"
+            ]
+        },
+        {
+            "name": "Logging",
+            "description": "Send LVGL's warnings and errors to Zephyr's log.",
+            "defconfigs": [
+                "configs/fragments/log.defconfig"
+            ]
+        },
+        {
+            "name": "Asserts",
+            "description": "Make LVGL halt on NULL pointers, failed allocations and invalid styles.",
+            "defconfigs": [
+                "configs/fragments/asserts.defconfig"
+            ]
+        },
+        {
+            "name": "Show redrawn areas",
+            "description": "Draw a random colored overlay on the areas LVGL redraws.",
+            "defconfigs": [
+                "configs/fragments/refr_debug.defconfig"
+            ]
+        }
+    ],
+    "settings": []
 }

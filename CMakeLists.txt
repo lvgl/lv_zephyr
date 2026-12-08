@@ -17,6 +17,10 @@ unset(_board_norm)
 #   3. boards/<board>.overlay                      — auto-discovered by Zephyr, applied after shield overlays
 list(APPEND BOARD_EXTENSION_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/boards/pre-shield-overlays)
 
+# LVGL options, written by the LVGL Editor. Zephyr merges it after prj.conf and
+# boards/<board>.conf, and before any -DEXTRA_CONF_FILE given on the command line.
+list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ui.conf)
+
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(lvgl_application)
 
@@ -28,7 +32,20 @@ target_sources(app PRIVATE
     ${LVGL_DIR}/demos/lv_demos.c
 )
 
-target_sources_ifdef(CONFIG_LV_USE_TEST_SCREENSHOT_COMPARE app PRIVATE tests/screenshot.c)
+target_sources_ifdef(CONFIG_APP_SELF_TEST app PRIVATE tests/self_test.c)
+
+# The UI exported from the LVGL Editor ships a CMakeLists.txt that builds a
+# `lib-ui` library. Use it when present; otherwise main.c runs the demo.
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ui/CMakeLists.txt)
+  message(STATUS "Found exported UI project in: ${CMAKE_CURRENT_SOURCE_DIR}/ui")
+  # The exported code includes LVGL as "lvgl.h" only with this define.
+  zephyr_compile_definitions(LV_LVGL_H_INCLUDE_SIMPLE)
+  add_subdirectory(ui)
+  # zephyr_interface gives lib-ui LVGL's include paths and Zephyr's flags.
+  target_link_libraries(lib-ui PUBLIC zephyr_interface)
+  target_link_libraries(app PRIVATE lib-ui)
+  target_compile_definitions(app PRIVATE HAS_UI=1)
+endif()
 
 # lv_fs_posix.c uses DT_DIR (a GNU/BSD extension). Zephyr sets
 # -D_POSIX_C_SOURCE=200809L which hides it; _GNU_SOURCE restores it.

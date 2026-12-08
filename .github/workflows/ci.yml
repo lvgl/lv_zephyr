@@ -13,7 +13,7 @@ jobs:
   build:
     name: Build (${{ matrix.board }})
     runs-on: ubuntu-24.04
-    container: ghcr.io/zephyrproject-rtos/ci:v0.29.1
+    container: ghcr.io/zephyrproject-rtos/ci:v0.29.4
     env:
       CMAKE_PREFIX_PATH: /opt/toolchains
     strategy:
@@ -38,7 +38,6 @@ jobs:
         run: |
           west init -l manifest
           west update -o=--depth=1 -n
-          west patch apply
 
       - name: Fetch binary blobs
         if: matrix.blobs
@@ -52,10 +51,10 @@ jobs:
       - name: Build
         run: west build -p -b ${{ matrix.board }} ${{ matrix.extra_args }}
 
-  screenshot-test:
-    name: Screenshot tests (native_sim)
+  self-test:
+    name: Self test (native_sim)
     runs-on: ubuntu-24.04
-    container: ghcr.io/zephyrproject-rtos/ci:v0.29.1
+    container: ghcr.io/zephyrproject-rtos/ci:v0.29.4
     env:
       CMAKE_PREFIX_PATH: /opt/toolchains
     steps:
@@ -66,47 +65,27 @@ jobs:
         run: |
           west init -l manifest
           west update -o=--depth=1 -n
-          west patch apply
 
-      - name: Build with screenshot capture enabled
+      - name: Build with the self test
         run: >
           west build -p -b native_sim/native/64 --
-          -DEXTRA_CONF_FILE=tests/screenshot.conf
+          -DEXTRA_CONF_FILE=tests/self_test.conf
 
-      - name: Run screenshot test
+      - name: Run the self test
         run: >
           SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software
           timeout 60 ./build/zephyr/zephyr.exe
 
-      # Verify the custom-LVGL build hook (CMAKE_PROJECT_INCLUDE) actually
-      # applies: build with tests/screenshot-dark.cmake injected (it forces the
-      # dark theme, mirroring the documented zephyr-with-custom-lvgl.cmake) and
-      # compare against a dedicated dark reference image. Matching a dedicated
-      # reference — not merely differing from the default — is what makes this
-      # catch a hook that silently stops applying (the output would then match
-      # the default theme and mismatch the dark reference).
+      # Check that the custom-LVGL build hook (CMAKE_PROJECT_INCLUDE) applies.
+      # See tests/dark-theme.cmake.
       - name: Build with the custom-LVGL cmake hook injected
         run: >
           west build -p -b native_sim/native/64 --
-          -DEXTRA_CONF_FILE=tests/screenshot.conf
-          -DCMAKE_PROJECT_INCLUDE=$PWD/tests/screenshot-dark.cmake
+          -DEXTRA_CONF_FILE=tests/self_test.conf
+          -DCMAKE_PROJECT_INCLUDE=$PWD/tests/dark-theme.cmake
 
-      # The reference image is chosen at run time via the env var — independent
-      # of the hook — so that if the hook ever silently stops applying, the
-      # still-default output mismatches the dark reference and the test fails,
-      # instead of both reverting together.
-      - name: Verify the custom-LVGL customization applied
+      - name: Check that the dark theme applied
         run: >
           SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software
-          LV_Z_SCREENSHOT_REFERENCE=tests/screenshot-reference-dark
+          LV_Z_EXPECT_DARK=1
           timeout 60 ./build/zephyr/zephyr.exe
-
-      - name: Upload error images on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshot-error
-          path: |
-            tests/screenshot-reference_err.png
-            tests/screenshot-reference-dark_err.png
-          if-no-files-found: ignore

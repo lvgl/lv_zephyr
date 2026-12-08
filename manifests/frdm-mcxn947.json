@@ -32,7 +32,7 @@
         }
     },
     "description": "The Zephyr RTOS is an open-source, highly configurable, scalable, secure, modular and vendor neutral real time operating system. The NXP FRDM-MCXN947 is a devboard with an optional LCD add-on board. This option creates a MCU Expresso with LVGL for FRDM-MCXN947 and a basic directory structure for your custom LVGL app. ",
-    "short_description": "Zephyr RTOS project for FRDM-MCXN947 with LVGL",
+    "short_description": "NXP FRDM-MCXN947 running LVGL on Zephyr.",
     "url_to_clone": "https://github.com/lvgl/lv_zephyr",
     "logos": [
         "https://static.lvgl.io/lvgl_project_creator/meta/images/zephyr/logo.svg",

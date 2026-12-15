@@ -103,5 +103,19 @@
       { "address": "0x40070000", "name": "SRAM0",                        "size": "192 KB", "section": "sram0" },
       { "address": "0x50000000", "name": "RTC slow RAM",                 "size": "8 KB",   "section": "rtc_slow_ram" }
     ]
+  },
+  {
+    "board_name": "EK-RX74N",
+    "horizontal_resolution": "320",
+    "vertical_resolution": "240",
+    "color_depth": "RGB565",
+    "build_command": "west build -p -b ek_rx74n",
+    "memories": [
+      { "address": "0x80000000", "name": "Local RAM",       "size": "256 KB",  "section": "local_ram" },
+      { "address": "0x82000000", "name": "SRAM",            "size": "1536 KB", "section": "sram" },
+      { "address": "0x86900000", "name": "Data MRAM",       "size": "48 KB",   "section": "data_mram" },
+      { "address": "0x86D80000", "name": "User extra MRAM", "size": "128 KB",  "section": "user_extra_mram" },
+      { "address": "0xFFF00000", "name": "Code MRAM",       "size": "1 MB",    "section": "code_mram" }
+    ]
   }
 ]

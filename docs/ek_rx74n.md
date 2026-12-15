@@ -1,7 +1,7 @@
 # EK-RX74N
 
 The [EK-RX74N](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74n) is Renesas's evaluation kit
-for the RX74N (RXv3 core at 600 MHz, 1 MB MRAM, 1.6 MB SRAM). The board has no display of its own: this app
+for the RX74N (RXv3 core at 600 MHz, 1 MB MRAM, 1.5 MB SRAM). The board has no display of its own: this app
 drives a SparkFun COM-28379, a 2.8" 320x240 TFT with an ILI9341 controller and XPT2046 resistive touch,
 wired to its pin headers.
 

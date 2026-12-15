@@ -7,7 +7,15 @@ A board's overlay adds the nodes with `#include <lvgl/r5k574ncx.dtsi>`.
 
 | Driver | Kconfig | Devicetree | Upstream |
 |---|---|---|---|
+| GPIO with pin interrupts | `GPIO_RX_IOPORT_IRQ` | `&ioport0` to `&ioportg` | ours, not submitted yet |
 | ICUm IRQn pin interrupts | `RENESAS_RX_ICUM` | `&port_irq0` to `&port_irq31` | ours, not submitted yet |
+
+Where the copies differ from Zephyr's code, to run out of tree on v4.5.0:
+
+- **GPIO:** the ports have their own compatible, `renesas,rx-gpio-ioport-rx74x`: Zephyr refuses two
+  bindings with the same compatible, and Zephyr's own `renesas,rx-gpio-ioport` binding lacks the pin
+  interrupt properties. `r5k574ncx.dtsi` sets it on every port, so Zephyr's driver
+  (`GPIO_RX_IOPORT`) drops out of the build.
 
 When Zephyr is upgraded, remove each driver that Zephyr then has. A binding defined twice stops the
 build (`both ... and ... have 'compatible: ...'`), and so does a function defined twice at link time.

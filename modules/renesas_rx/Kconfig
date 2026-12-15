@@ -3,6 +3,16 @@
 
 if SOC_FAMILY_RENESAS_RX
 
+config GPIO_RX_IOPORT_IRQ
+	bool "Renesas RX GPIO IO port driver with pin interrupts"
+	default y
+	depends on GPIO
+	depends on DT_HAS_RENESAS_RX_GPIO_IOPORT_RX74X_ENABLED
+	select PINCTRL
+	help
+	  Zephyr's RX IO port GPIO driver, with interrupts on the pins that can
+	  be routed to an IRQn pin interrupt.
+
 config RENESAS_RX_ICUM
 	bool "Renesas RX ICUM external pin interrupts"
 	default y

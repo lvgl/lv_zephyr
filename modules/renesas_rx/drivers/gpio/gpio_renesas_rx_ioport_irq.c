@@ -62,18 +62,6 @@ static void gpio_rx_callback_adapter(const struct device *dev, gpio_pin_t pin)
 	gpio_fire_callbacks(&data->callbacks, dev, BIT(pin));
 }
 
-void mpc_set_irq(const struct device *dev, gpio_pin_t pin, bool set)
-{
-	const struct gpio_rx_config *cfg = dev->config;
-
-	/* Enable writing to MPC registers. */
-	R_BSP_RegisterProtectDisable(BSP_REG_PROTECT_MPC);
-
-	WRITE_BIT(*(cfg->pinmux + pin), PFS_BIT_ISEL, set);
-
-	R_BSP_RegisterProtectEnable(BSP_REG_PROTECT_MPC);
-}
-
 #endif
 
 static int gpio_rx_pin_configure(const struct device *dev, gpio_pin_t pin, gpio_flags_t flags)
@@ -186,6 +174,10 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 	int ret = 0;
 	k_spinlock_key_t key;
 	const struct gpio_rx_irq_info *irq_info = query_irq_info(dev, pin);
+	struct rx_pinctrl_soc_pin pincfg = {
+		.port_num = cfg->port_num,
+		.pin_num = pin,
+	};
 
 	if (irq_info == NULL) {
 		return -EINVAL;
@@ -197,6 +189,8 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 
 	key = k_spin_lock(&data->lock);
 
+	pincfg.pfs_cfg = R_PFS->PORT[cfg->port_num].PIN[pin].PmnPFS;
+
 	if ((mode & GPIO_INT_ENABLE) != 0) {
 		struct gpio_rx_callback callback = {
 			.port = (struct device *)dev,
@@ -207,16 +201,30 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 			.isr = gpio_rx_callback_adapter,
 		};
 
-		ret = gpio_rx_interrupt_set(irq_info->port_irq, &callback);
+		/*
+		 * Connect the pin before gpio_rx_interrupt_set(): connecting it can raise an
+		 * edge on the IRQ input, which setting the detection mode clears before the
+		 * interrupt is enabled. With the digital filter on, the edge can come out of
+		 * the filter after that.
+		 */
+		WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 1);
+		ret = pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
 		if (ret < 0) {
 			goto end;
 		}
-		mpc_set_irq(dev, pin, 1);
+
+		ret = gpio_rx_interrupt_set(irq_info->port_irq, &callback);
+		if (ret < 0) {
+			WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 0);
+			(void)pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
+			goto end;
+		}
 	}
 
 	if ((mode & GPIO_INT_DISABLE) != 0) {
 		gpio_rx_interrupt_unset(irq_info->port_irq, cfg->port_num, pin);
-		mpc_set_irq(dev, pin, 0);
+		WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 0);
+		ret = pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
 	}
 end:
 	k_spin_unlock(&data->lock, key);

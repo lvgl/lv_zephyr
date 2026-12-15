@@ -2,7 +2,351 @@
  * Copyright (c) 2026 LVGL
  * SPDX-License-Identifier: Apache-2.0
  *
- * The RX74N (R5K574N) with the drivers of this module.
+ * The RX74N (R5K574N) with the drivers of this module. The IO ports are handed to the module's
+ * GPIO driver, which adds pin interrupts: Zephyr's own then has no node and stays out of the build.
  */
 
 #include <lvgl/rx74-common.dtsi>
+
+&ioport0 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq16 &port_irq17 &port_irq18 &port_irq19 &port_irq20 &port_irq21
+		     &port_irq22 &port_irq23 &port_irq24 &port_irq25 &port_irq26 &port_irq27
+		     &port_irq28 &port_irq29 &port_irq30 &port_irq31>;
+	port-irq-names = "port-irq16", "port-irq17", "port-irq18", "port-irq19", "port-irq20",
+			 "port-irq21", "port-irq22", "port-irq23", "port-irq24", "port-irq25",
+			 "port-irq26", "port-irq27", "port-irq28", "port-irq29", "port-irq30",
+			 "port-irq31";
+	port-irq16-pins = <0>;
+	port-irq17-pins = <1>;
+	port-irq18-pins = <2>;
+	port-irq19-pins = <3>;
+	port-irq20-pins = <4>;
+	port-irq21-pins = <5>;
+	port-irq22-pins = <6>;
+	port-irq23-pins = <7>;
+	port-irq24-pins = <8>;
+	port-irq25-pins = <9>;
+	port-irq26-pins = <10>;
+	port-irq27-pins = <11>;
+	port-irq28-pins = <12>;
+	port-irq29-pins = <13>;
+	port-irq30-pins = <14>;
+	port-irq31-pins = <15>;
+};
+
+&ioport1 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq2 &port_irq3 &port_irq4 &port_irq16 &port_irq17
+		     &port_irq18 &port_irq19 &port_irq20 &port_irq21 &port_irq22 &port_irq23
+		     &port_irq29 &port_irq30 &port_irq31>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq2", "port-irq3", "port-irq4",
+			 "port-irq16", "port-irq17", "port-irq18", "port-irq19", "port-irq20",
+			 "port-irq21", "port-irq22", "port-irq23", "port-irq29", "port-irq30",
+			 "port-irq31";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq16-pins = <8>;
+	port-irq17-pins = <9>;
+	port-irq18-pins = <10>;
+	port-irq19-pins = <11>;
+	port-irq20-pins = <12>;
+	port-irq21-pins = <13>;
+	port-irq22-pins = <14>;
+	port-irq23-pins = <15>;
+	port-irq29-pins = <5>;
+	port-irq30-pins = <6>;
+	port-irq31-pins = <7>;
+};
+
+&ioport2 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq2 &port_irq3 &port_irq5 &port_irq8 &port_irq9 &port_irq12 &port_irq15
+		     &port_irq24 &port_irq25 &port_irq26 &port_irq27 &port_irq28 &port_irq29
+		     &port_irq30 &port_irq31>;
+	port-irq-names = "port-irq2", "port-irq3", "port-irq5", "port-irq8", "port-irq9",
+			 "port-irq12", "port-irq15", "port-irq24", "port-irq25", "port-irq26",
+			 "port-irq27", "port-irq28", "port-irq29", "port-irq30", "port-irq31";
+	port-irq2-pins = <6>;
+	port-irq3-pins = <3 7>;
+	port-irq5-pins = <5>;
+	port-irq8-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq12-pins = <4>;
+	port-irq15-pins = <2>;
+	port-irq24-pins = <8>;
+	port-irq25-pins = <9>;
+	port-irq26-pins = <10>;
+	port-irq27-pins = <11>;
+	port-irq28-pins = <12>;
+	port-irq29-pins = <13>;
+	port-irq30-pins = <14>;
+	port-irq31-pins = <15>;
+};
+
+&ioport3 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq4 &port_irq6 &port_irq7 &port_irq18 &port_irq19
+		     &port_irq20>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq4", "port-irq6", "port-irq7",
+			 "port-irq18", "port-irq19", "port-irq20";
+	port-irq0-pins = <4 5>;
+	port-irq1-pins = <3>;
+	port-irq4-pins = <2>;
+	port-irq6-pins = <0>;
+	port-irq7-pins = <1>;
+	port-irq18-pins = <10>;
+	port-irq19-pins = <11>;
+	port-irq20-pins = <12>;
+};
+
+&ioport4 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq8 &port_irq9 &port_irq10 &port_irq11 &port_irq12 &port_irq13
+		     &port_irq14 &port_irq15 &port_irq24 &port_irq25 &port_irq26 &port_irq27
+		     &port_irq28 &port_irq29 &port_irq30 &port_irq31>;
+	port-irq-names = "port-irq8", "port-irq9", "port-irq10", "port-irq11", "port-irq12",
+			 "port-irq13", "port-irq14", "port-irq15", "port-irq24", "port-irq25",
+			 "port-irq26", "port-irq27", "port-irq28", "port-irq29", "port-irq30",
+			 "port-irq31";
+	port-irq8-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq10-pins = <2>;
+	port-irq11-pins = <3>;
+	port-irq12-pins = <4>;
+	port-irq13-pins = <5>;
+	port-irq14-pins = <6>;
+	port-irq15-pins = <7>;
+	port-irq24-pins = <8>;
+	port-irq25-pins = <9>;
+	port-irq26-pins = <10>;
+	port-irq27-pins = <11>;
+	port-irq28-pins = <12>;
+	port-irq29-pins = <13>;
+	port-irq30-pins = <14>;
+	port-irq31-pins = <15>;
+};
+
+&ioport5 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq2 &port_irq3 &port_irq4 &port_irq6 &port_irq7
+		     &port_irq10 &port_irq16 &port_irq17 &port_irq18 &port_irq19 &port_irq20
+		     &port_irq21 &port_irq22 &port_irq23>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq2", "port-irq3", "port-irq4",
+			 "port-irq6", "port-irq7", "port-irq10", "port-irq16", "port-irq17",
+			 "port-irq18", "port-irq19", "port-irq20", "port-irq21", "port-irq22",
+			 "port-irq23";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq6-pins = <6>;
+	port-irq7-pins = <7>;
+	port-irq10-pins = <5>;
+	port-irq16-pins = <8>;
+	port-irq17-pins = <9>;
+	port-irq18-pins = <10>;
+	port-irq19-pins = <11>;
+	port-irq20-pins = <12>;
+	port-irq21-pins = <13>;
+	port-irq22-pins = <14>;
+	port-irq23-pins = <15>;
+};
+
+&ioport6 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq2 &port_irq3 &port_irq4 &port_irq13 &port_irq14
+		     &port_irq15>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq2", "port-irq3", "port-irq4",
+			 "port-irq13", "port-irq14", "port-irq15";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq13-pins = <5>;
+	port-irq14-pins = <6>;
+	port-irq15-pins = <7>;
+};
+
+&ioport7 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq7 &port_irq8 &port_irq10 &port_irq12 &port_irq13
+		     &port_irq14 &port_irq16 &port_irq17 &port_irq18 &port_irq19 &port_irq20
+		     &port_irq21 &port_irq22 &port_irq23>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq7", "port-irq8", "port-irq10",
+			 "port-irq12", "port-irq13", "port-irq14", "port-irq16", "port-irq17",
+			 "port-irq18", "port-irq19", "port-irq20", "port-irq21", "port-irq22",
+			 "port-irq23";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq7-pins = <7>;
+	port-irq8-pins = <3>;
+	port-irq10-pins = <2>;
+	port-irq12-pins = <4>;
+	port-irq13-pins = <5>;
+	port-irq14-pins = <6>;
+	port-irq16-pins = <8>;
+	port-irq17-pins = <9>;
+	port-irq18-pins = <10>;
+	port-irq19-pins = <11>;
+	port-irq20-pins = <12>;
+	port-irq21-pins = <13>;
+	port-irq22-pins = <14>;
+	port-irq23-pins = <15>;
+};
+
+&ioport8 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq2 &port_irq3 &port_irq4 &port_irq5 &port_irq8 &port_irq9 &port_irq14
+		     &port_irq15>;
+	port-irq-names = "port-irq2", "port-irq3", "port-irq4", "port-irq5", "port-irq8",
+			 "port-irq9", "port-irq14", "port-irq15";
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq5-pins = <5>;
+	port-irq8-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq14-pins = <6>;
+	port-irq15-pins = <7>;
+};
+
+&ioport9 {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq9 &port_irq10 &port_irq11 &port_irq12 &port_irq13
+		     &port_irq14 &port_irq15>;
+	port-irq-names = "port-irq0", "port-irq9", "port-irq10", "port-irq11", "port-irq12",
+			 "port-irq13", "port-irq14", "port-irq15";
+	port-irq0-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq10-pins = <2>;
+	port-irq11-pins = <3>;
+	port-irq12-pins = <4>;
+	port-irq13-pins = <5>;
+	port-irq14-pins = <6>;
+	port-irq15-pins = <7>;
+};
+
+&ioporta {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq1 &port_irq5 &port_irq6 &port_irq7 &port_irq10 &port_irq11
+		     &port_irq14>;
+	port-irq-names = "port-irq1", "port-irq5", "port-irq6", "port-irq7", "port-irq10",
+			 "port-irq11", "port-irq14";
+	port-irq1-pins = <0>;
+	port-irq5-pins = <4 5>;
+	port-irq6-pins = <3>;
+	port-irq7-pins = <7>;
+	port-irq10-pins = <2>;
+	port-irq11-pins = <1>;
+	port-irq14-pins = <6>;
+};
+
+&ioportb {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq2 &port_irq3 &port_irq4 &port_irq6 &port_irq12 &port_irq13
+		     &port_irq15>;
+	port-irq-names = "port-irq2", "port-irq3", "port-irq4", "port-irq6", "port-irq12",
+			 "port-irq13", "port-irq15";
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <1 4>;
+	port-irq6-pins = <6>;
+	port-irq12-pins = <0>;
+	port-irq13-pins = <5>;
+	port-irq15-pins = <7>;
+};
+
+&ioportc {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq5 &port_irq10 &port_irq11 &port_irq12 &port_irq13 &port_irq14>;
+	port-irq-names = "port-irq5", "port-irq10", "port-irq11", "port-irq12", "port-irq13",
+			 "port-irq14";
+	port-irq5-pins = <5>;
+	port-irq10-pins = <2>;
+	port-irq11-pins = <3>;
+	port-irq12-pins = <1 4>;
+	port-irq13-pins = <6>;
+	port-irq14-pins = <0 7>;
+};
+
+&ioportd {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq2 &port_irq3 &port_irq4 &port_irq5 &port_irq6
+		     &port_irq7>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq2", "port-irq3", "port-irq4",
+			 "port-irq5", "port-irq6", "port-irq7";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq5-pins = <5>;
+	port-irq6-pins = <6>;
+	port-irq7-pins = <7>;
+};
+
+&ioporte {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq5 &port_irq6 &port_irq7 &port_irq8 &port_irq9 &port_irq11
+		     &port_irq12>;
+	port-irq-names = "port-irq5", "port-irq6", "port-irq7", "port-irq8", "port-irq9",
+			 "port-irq11", "port-irq12";
+	port-irq5-pins = <5>;
+	port-irq6-pins = <6>;
+	port-irq7-pins = <2 7>;
+	port-irq8-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq11-pins = <3>;
+	port-irq12-pins = <4>;
+};
+
+&ioportf {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq0 &port_irq1 &port_irq2 &port_irq3 &port_irq4 &port_irq5 &port_irq6
+		     &port_irq7 &port_irq16 &port_irq17>;
+	port-irq-names = "port-irq0", "port-irq1", "port-irq2", "port-irq3", "port-irq4",
+			 "port-irq5", "port-irq6", "port-irq7", "port-irq16", "port-irq17";
+	port-irq0-pins = <0>;
+	port-irq1-pins = <1>;
+	port-irq2-pins = <2>;
+	port-irq3-pins = <3>;
+	port-irq4-pins = <4>;
+	port-irq5-pins = <5>;
+	port-irq6-pins = <6>;
+	port-irq7-pins = <7>;
+	port-irq16-pins = <8>;
+	port-irq17-pins = <9>;
+};
+
+&ioportg {
+	compatible = "renesas,rx-gpio-ioport-rx74x";
+	port-irqs = <&port_irq8 &port_irq9 &port_irq10 &port_irq11 &port_irq12 &port_irq13
+		     &port_irq14 &port_irq15 &port_irq24 &port_irq25 &port_irq26 &port_irq27
+		     &port_irq28 &port_irq29 &port_irq30 &port_irq31>;
+	port-irq-names = "port-irq8", "port-irq9", "port-irq10", "port-irq11", "port-irq12",
+			 "port-irq13", "port-irq14", "port-irq15", "port-irq24", "port-irq25",
+			 "port-irq26", "port-irq27", "port-irq28", "port-irq29", "port-irq30",
+			 "port-irq31";
+	port-irq8-pins = <0>;
+	port-irq9-pins = <1>;
+	port-irq10-pins = <2>;
+	port-irq11-pins = <3>;
+	port-irq12-pins = <4>;
+	port-irq13-pins = <5>;
+	port-irq14-pins = <6>;
+	port-irq15-pins = <7>;
+	port-irq24-pins = <8>;
+	port-irq25-pins = <9>;
+	port-irq26-pins = <10>;
+	port-irq27-pins = <11>;
+	port-irq28-pins = <12>;
+	port-irq29-pins = <13>;
+	port-irq30-pins = <14>;
+	port-irq31-pins = <15>;
+};

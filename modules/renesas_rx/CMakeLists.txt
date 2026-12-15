@@ -3,6 +3,7 @@
 
 if(CONFIG_SOC_FAMILY_RENESAS_RX)
   zephyr_library()
+  zephyr_library_sources_ifdef(CONFIG_GPIO_RX_IOPORT_IRQ drivers/gpio/gpio_renesas_rx_ioport_irq.c)
   zephyr_library_sources_ifdef(CONFIG_RENESAS_RX_ICUM
     drivers/interrupt_controller/intc_renesas_rx_icum.c)
 endif()

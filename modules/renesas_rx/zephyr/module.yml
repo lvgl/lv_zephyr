@@ -1,0 +1,6 @@
+name: lvgl-renesas-rx
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

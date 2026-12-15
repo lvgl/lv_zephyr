@@ -1,0 +1,6 @@
+# Copyright (c) 2026 LVGL
+# SPDX-License-Identifier: Apache-2.0
+
+if SOC_FAMILY_RENESAS_RX
+
+endif # SOC_FAMILY_RENESAS_RX

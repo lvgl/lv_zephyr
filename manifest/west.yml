@@ -66,7 +66,7 @@ manifest:
           - cmsis_6
           - hal_espressif    # M5Stack Core2 (ESP32)
           - hal_nxp          # FRDM-MCXN947, MIMXRT1170-EVK
-          - hal_renesas      # EK-RA8D1
+          - hal_renesas      # EK-RA8D1, EK-RA8D2, EK-RA6M3, EK-RX74N
           - segger           # J-Link RTT console
           - hal_stm32        # STM32U5G9J-DK2
           - mbedtls          # required by MCUboot (ESP32 builds)

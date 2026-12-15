@@ -30,6 +30,7 @@ jobs:
           - board: mimxrt1170_evk@B/mimxrt1176/cm7
           - board: m5stack_core2/esp32/procpu
             blobs: hal_espressif
+          - board: ek_rx74n
     steps:
       - name: Checkout
         uses: actions/checkout@v4

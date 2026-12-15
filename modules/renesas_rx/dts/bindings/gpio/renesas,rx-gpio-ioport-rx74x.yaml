@@ -19,6 +19,46 @@ properties:
     type: array
     description: Array of vbatt pin on port
 
+  port-irqs:
+    type: phandle-array
+    description: Port irq which this port can be use
+
+  port-irq-names:
+    type: string-array
+    description: The name of port irq
+
+  port-irq0-pins:
+    type: array
+    description: Pins allow to assign port-irq0
+
+  port-irq1-pins:
+    type: array
+    description: Pins allow to assign port-irq1
+
+  port-irq2-pins:
+    type: array
+    description: Pins allow to assign port-irq2
+
+  port-irq3-pins:
+    type: array
+    description: Pins allow to assign port-irq3
+
+  port-irq4-pins:
+    type: array
+    description: Pins allow to assign port-irq4
+
+  port-irq5-pins:
+    type: array
+    description: Pins allow to assign port-irq5
+
+  port-irq6-pins:
+    type: array
+    description: Pins allow to assign port-irq6
+
+  port-irq7-pins:
+    type: array
+    description: Pins allow to assign port-irq7
+
   "#gpio-cells":
     const: 2
 

@@ -42,7 +42,6 @@ jobs:
       - name: Fetch binary blobs
         if: matrix.blobs
         run: |
-          PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install "esptool>=5.0.2"
           if [ "${{ matrix.blobs }}" = "hal_espressif" ]; then
             PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install "esptool>=5.0.2"
           fi

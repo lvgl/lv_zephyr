@@ -2,8 +2,8 @@
  * Copyright (c) 2026 LVGL
  * SPDX-License-Identifier: Apache-2.0
  *
- * RX74x nodes of the drivers in this module, not in Zephyr v4.5.0: the DMAC, the ICUm group
- * interrupts and the IRQn pin interrupts.
+ * RX74x nodes of the drivers in this module, not in Zephyr v4.5.0: the DMAC, the SPI_B
+ * channels, the ICUm group interrupts and the IRQn pin interrupts.
  */
 
 &icu {
@@ -463,6 +463,34 @@
 		clocks = <&iclk MSTPA 22>;
 		dma-channels = <8>;
 		#dma-cells = <1>;
+		status = "disabled";
+	};
+
+	spi0: spi@8745c000 {
+		compatible = "renesas,rx-spi-b";
+		reg = <0x8745c000 0x100>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		channel = <0>;
+		clocks = <&pclka MSTPB 19>;
+		clock-names = "spiclk";
+		interrupts-extended = <&icu 172 1>, <&icu 173 1>, <&icu 174 1>,
+				      <&group_irq_al1 24 1>;
+		interrupt-names = "spri", "spti", "spci", "spei";
+		status = "disabled";
+	};
+
+	spi1: spi@8745c100 {
+		compatible = "renesas,rx-spi-b";
+		reg = <0x8745c100 0x100>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		channel = <1>;
+		clocks = <&pclka MSTPB 18>;
+		clock-names = "spiclk";
+		interrupts-extended = <&icu 175 1>, <&icu 176 1>, <&icu 177 1>,
+				      <&group_irq_al1 26 1>;
+		interrupt-names = "spri", "spti", "spci", "spei";
 		status = "disabled";
 	};
 };

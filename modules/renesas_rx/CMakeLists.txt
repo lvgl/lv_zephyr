@@ -11,4 +11,10 @@ if(CONFIG_SOC_FAMILY_RENESAS_RX)
     drivers/interrupt_controller/intc_renesas_rx_icum.c)
   zephyr_library_sources_ifdef(CONFIG_RENESAS_RX_ICUM_GRP_IRQ
     drivers/interrupt_controller/intc_renesas_rx_icum_grp_irq.c)
+  zephyr_library_sources_ifdef(CONFIG_SPI_RENESAS_RX_SPI_B
+    drivers/spi/spi_renesas_rx_spi_b.c
+    hal/r_spi_b/r_spi_b.c)
+
+  # spi_context.h is private to Zephyr's SPI drivers
+  zephyr_library_include_directories(hal/r_spi_b ${ZEPHYR_BASE}/drivers/spi)
 endif()

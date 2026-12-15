@@ -23,6 +23,18 @@ LOG_MODULE_REGISTER(rx_spi_b);
 
 #include "spi_context.h"
 
+/* Not in Zephyr v4.5.0: the first is only a hint to the compiler */
+#define DEVICE_DT_INST_ASSUME_ANY(dev)
+
+static inline void spi_context_clear_completion(struct spi_context *ctx)
+{
+#ifdef CONFIG_MULTITHREADING
+	k_sem_reset(&ctx->sync);
+#else
+	atomic_set(&ctx->ready, 0);
+#endif
+}
+
 #define ICU_EVENT_RSPI_SPRI(channel) CONCAT(ICU_EVENT_RSPI, channel, _SPRI)
 #define ICU_EVENT_RSPI_SPTI(channel) CONCAT(ICU_EVENT_RSPI, channel, _SPTI)
 #define ICU_EVENT_RSPI_SPCI(channel) CONCAT(ICU_EVENT_RSPI, channel, _SPCI)
@@ -706,7 +718,18 @@ static DEVICE_API(spi, rx_spi_b_driver_api) = {
 #define RX_SPI_B_IRQ_CONFIG_INIT(index)
 #endif
 
-#define ISR_CALL(num, isr) BSP_ICU_IRQ_HANDLER(num, isr)
+/*
+ * The FSP handlers find their instance by R_FSP_CurrentIrqGet(). BSP_ICU_IRQ_HANDLER of the
+ * hal_renesas revision of Zephyr v4.5.0 also re-enables interrupts, which a Zephyr ISR must not.
+ */
+#define ISR_CALL(num, isr)                                                                         \
+	do {                                                                                       \
+		uint32_t previous = g_current_isr_number;                                          \
+                                                                                                   \
+		g_current_isr_number = (num);                                                      \
+		isr();                                                                             \
+		g_current_isr_number = previous;                                                   \
+	} while (false)
 
 #if defined(CONFIG_SPI_RENESAS_RX_SPI_B_INTERRUPT)
 #define RX_SPI_B_IRQ_CONFIG_FUNC(index)                                                            \

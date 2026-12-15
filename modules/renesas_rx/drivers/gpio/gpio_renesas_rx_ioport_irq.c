@@ -259,6 +259,12 @@ static DEVICE_API(gpio, gpio_rx_drv_api_funcs) = {
 	const uint8_t CONCAT(n, ___pins##i[]) = {DT_FOREACH_PROP_ELEM_SEP(                         \
 		n, GPIO_RX_PINS_NAME(n, p, i), DT_PROP_BY_IDX, (, GPIO_RX_DO_NOTHING))};
 
+#define GPIO_RX_CHECK_IRQ_NAME(n, p, i)                                                            \
+	BUILD_ASSERT(DT_SAME_NODE(DT_PHANDLE_BY_IDX(n, port_irqs, i),                              \
+				  DT_NODELABEL(DT_STRING_TOKEN_BY_IDX(n, p, i))),                  \
+		     DT_NODE_PATH(n) ": port-irq-names[" STRINGIFY(i) "] does not name port-irqs[" \
+				     STRINGIFY(i) "]");
+
 #ifndef CONFIG_RENESAS_RX_EXTERNAL_INTERRUPT
 #define GPIO_RX_IRQ_INFO(n, p, i)
 #define GPIO_RX_IRQ_STRUCT_INIT(suffix)
@@ -277,7 +283,8 @@ static DEVICE_API(gpio, gpio_rx_drv_api_funcs) = {
 
 #define GPIO_RX_PORT_IRQ_DECL(node)                                                                \
 	COND_CODE_1(DT_NODE_HAS_PROP(node, port_irq_names),                                        \
-		    (DT_FOREACH_PROP_ELEM(node, port_irq_names, GPIO_RX_DECL_PINS)), ())
+		    (DT_FOREACH_PROP_ELEM(node, port_irq_names, GPIO_RX_CHECK_IRQ_NAME)            \
+		     DT_FOREACH_PROP_ELEM(node, port_irq_names, GPIO_RX_DECL_PINS)), ())
 
 #define GPIO_RX_PORT_IRQ_ELEM(node)                                                                \
 	COND_CODE_1(DT_NODE_HAS_PROP(node, port_irq_names),                                        \

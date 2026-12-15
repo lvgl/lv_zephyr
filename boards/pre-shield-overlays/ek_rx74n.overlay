@@ -1,0 +1,9 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The RX74N with the drivers of modules/renesas_rx (DMAC, SPI_B, GPIO pin interrupts), before
+ * the shield overlays, which use its nodes.
+ */
+
+#include <lvgl/r5k574ncx.dtsi>

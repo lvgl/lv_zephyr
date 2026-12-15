@@ -17,6 +17,9 @@ unset(_board_norm)
 #   3. boards/<board>.overlay                      — auto-discovered by Zephyr, applied after shield overlays
 list(APPEND BOARD_EXTENSION_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/boards/pre-shield-overlays)
 
+# Shields of this repo, in boards/shields/ (e.g. the SparkFun COM-28379 display for the EK-RX74N).
+list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
 # LVGL options, written by the LVGL Editor. Zephyr merges it after prj.conf and
 # boards/<board>.conf, and before any -DEXTRA_CONF_FILE given on the command line.
 list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ui.conf)

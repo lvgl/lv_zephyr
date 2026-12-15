@@ -1,0 +1,38 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * SparkFun COM-28379: a 2.8" 320x240 TFT (ILI9341) with XPT2046 resistive touch, both on SPI
+ * (the PJRC Teensy display). The module has no connector; it is wired with jumpers, so the
+ * bus and the pins are in boards/<board>.overlay.
+ */
+
+#include <zephyr/dt-bindings/display/panel.h>
+
+/ {
+	chosen {
+		zephyr,display = &ili9341;
+	};
+
+	/* spi-dev, dc-gpios and reset-gpios come from boards/<board>.overlay */
+	sparkfun_com28379_mipi_dbi: mipi-dbi {
+		compatible = "zephyr,mipi-dbi-spi";
+		write-only;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ili9341: ili9341@0 {
+			compatible = "ilitek,ili9341";
+			reg = <0>;
+			mipi-max-frequency = <10000000>;
+			/* The panel's native portrait size: the driver swaps them for rotation 90/270 */
+			width = <240>;
+			height = <320>;
+			/* Landscape; rotation 90 alone shows a mirrored image on this panel */
+			rotation = <270>;
+			h-mirror;
+			/* The ILI9341 takes big-endian RGB565 over SPI */
+			pixel-format = <PANEL_PIXEL_FORMAT_RGB_565X>;
+		};
+	};
+};

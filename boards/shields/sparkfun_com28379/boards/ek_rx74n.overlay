@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The SparkFun COM-28379 on the EK-RX74N's breakout pin headers J1-J3. The display's pins
+ * are also on the Arduino header (same MCU pins).
+ *
+ *   module      breakout  Arduino   MCU pin
+ *   VCC         J3-1      J10-4     3.3V
+ *   GND         J3-59     J13-7     GND
+ *   LED         J3-2      J10-4     3.3V (backlight)
+ *   SCK         J3-8      D13       PA05 (RSPCK0-B)
+ *   SDI (MOSI)  J3-27     D11       PA06 (MOSI0-B)
+ *   SDO (MISO)  J3-30     D12       PA07 (not used: the display is write-only)
+ *   CS          J3-29     D10       PA04 (GPIO)
+ *   D/C         J1-58     D8        P110 (GPIO)
+ *   RESET       J2-11     D9        PF04 (GPIO)
+ *
+ * The module's spec asks for 3.6 V to 5.5 V on VCC, but no header carries 5 V as shipped
+ * (J10-5 needs copper jumper E30); on 3.3 V its regulator runs in dropout, which works.
+ * The signal pins take 3.3 V only.
+ *
+ * The SPI and DMA drivers are in modules/renesas_rx.
+ */
+
+&sparkfun_com28379_mipi_dbi {
+	spi-dev = <&spi0>;
+	dc-gpios = <&ioport1 10 GPIO_ACTIVE_HIGH>;
+	reset-gpios = <&ioportf 4 GPIO_ACTIVE_LOW>;
+};
+
+&ili9341 {
+	/*
+	 * PCLKA 150 MHz / 2 / (SPBR + 1) gives 37.5 MHz, well above the ILI9341's rated 10 MHz,
+	 * but clean on this module and wiring; the next steps, 42.86 MHz and up, leave it blank.
+	 */
+	mipi-max-frequency = <40000000>;
+};
+
+&pinctrl {
+	spi0_default: spi0_default {
+		group1 {
+			/* RSPCK0-B, MOSI0-B. PSEL 0x10 is RSPI (RX_PSEL_SPI after Zephyr v4.5.0) */
+			psels = <RX_PSEL(0x10, 10, 5)>,
+				<RX_PSEL(0x10, 10, 6)>;
+		};
+	};
+};
+
+&dmac {
+	status = "okay";
+};
+
+&spi0 {
+	pinctrl-0 = <&spi0_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&ioporta 4 GPIO_ACTIVE_LOW>;
+	dmas = <&dmac 0>, <&dmac 1>;
+	dma-names = "rx", "tx";
+	status = "okay";
+};
+
+/* The SPI error interrupt */
+&group_irq_al1 {
+	status = "okay";
+};
+
+&ioport1 {
+	status = "okay";
+};
+
+&ioporta {
+	status = "okay";
+};

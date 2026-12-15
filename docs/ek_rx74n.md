@@ -59,8 +59,10 @@ adds their devicetree nodes, and the shield enables the ones the display and the
   `boards/ek_rx74n.conf`). Zephyr's input thread runs at the lowest priority: while LVGL renders, its
   queue fills, and touch events are dropped, releases too.
 
-A full frame is 150 KB (320 x 240 x 2 bytes), which takes about 33 ms on the SPI. Redrawing the whole screen
-is limited by the SPI more than by the rendering.
+LVGL renders into a buffer a tenth of the screen in size (15 KB), and sends each part to the display when
+it's drawn. A full frame is 150 KB (320 x 240 x 2 bytes), about 33 ms on the SPI, longer than it takes to
+render. So the shield's `boards/ek_rx74n.conf` gives LVGL two buffers and a flush thread
+(`CONFIG_LV_Z_DOUBLE_VDB`, `CONFIG_LV_Z_FLUSH_THREAD`): it renders into one while the DMA sends the other.
 
 The console runs Zephyr's shell (the `uart:~$` prompt). Its input is unreliable on this board: after a fast
 burst of characters (pasting, or typing too quickly) the console stops receiving until a reset. Zephyr

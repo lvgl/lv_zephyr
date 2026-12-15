@@ -67,3 +67,49 @@ render. So the shield's `boards/ek_rx74n.conf` gives LVGL two buffers and a flus
 The console runs Zephyr's shell (the `uart:~$` prompt). Its input is unreliable on this board: after a fast
 burst of characters (pasting, or typing too quickly) the console stops receiving until a reset. Zephyr
 v4.5.0's UART driver for the RX74N doesn't clear the receiver's overrun error and gets stuck.
+
+## LVGL's benchmark
+
+Built with `configs/benchmark.conf`, as in the [README](../README.md#run-lvgls-benchmark):
+
+```sh
+west build -p -b ek_rx74n -- -DEXTRA_CONF_FILE=configs/benchmark.conf
+```
+
+The summary on the EK-RX74N with the COM-28379:
+
+```
+Benchmark Summary (9.6.0 )
+Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
+Empty screen, 41%, 25, 34, 11, 23
+Moving wallpaper, 64%, 26, 36, 20, 16
+Single rectangle, 7%, 28, 0, 0, 0
+Multiple rectangles, 35%, 29, 17, 7, 10
+Multiple RGB images, 14%, 28, 5, 3, 2
+Multiple ARGB images, 17%, 28, 6, 4, 2
+Rotated ARGB images, 64%, 29, 21, 21, 0
+Multiple labels, 34%, 29, 8, 7, 1
+Screen sized text, 99%, 7, 129, 127, 2
+Multiple arcs, 9%, 28, 1, 1, 0
+Containers, 32%, 28, 16, 12, 4
+Containers with overlay, 87%, 23, 39, 32, 7
+Containers with opa, 39%, 29, 21, 18, 3
+Containers with opa_layer, 56%, 28, 29, 28, 1
+Containers with scrolling, 86%, 23, 40, 33, 7
+Widgets demo, 94%, 23, 39, 36, 3
+All scenes avg.,48%, 25, 27, 22, 5
+```
+
+Most scenes reach about 28 FPS, near LVGL's refresh period of 33 ms. The scenes that redraw the whole screen
+are limited by the SPI: a full frame takes about 33 ms to send.
+
+### Tearing
+
+In the scenes that redraw the whole screen, a diagonal edge between the previous and the new frame shows on
+the display for a moment. That is normal for this display, and not a limitation of LVGL. The ILI9341
+refreshes the glass from its own frame memory about 70 times a second, line by line in the panel's native
+portrait orientation, while the app writes landscape rows into that memory (rotation 270) without knowing
+where the refresh is. Where the two cross, part of the glass shows the new frame and part the old, and since
+they move at right angles, the edge between them is diagonal. Displays avoid it by timing the writes to the
+controller's TE (tearing effect) output, which the COM-28379 doesn't bring out. UIs that redraw small areas,
+as most do, hardly show it.

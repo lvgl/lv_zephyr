@@ -107,6 +107,35 @@ board-specific settings in `boards/<board>.conf` (Kconfig), `boards/<board>.over
 (devicetree) and `boards/<board>.cmake` (CMake variables, such as the default
 `SHIELD`).
 
+## Run LVGL's benchmark
+
+To measure how fast LVGL renders on a board, build it with
+[`configs/benchmark.conf`](configs/benchmark.conf), on any board, the simulator
+included:
+
+```sh
+west build -p -b <board> -- -DEXTRA_CONF_FILE=configs/benchmark.conf
+west flash
+```
+
+On the simulator, run it with `west build -t run` instead of `west flash`.
+`main()` then starts LVGL's benchmark demo instead of the widgets demo, and
+LVGL's log is on for the results. The benchmark runs its scenes one after
+another, about a minute in all, then shows a summary on the display and prints
+it to the console:
+
+```
+Benchmark Summary (9.6.0 )
+Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
+Empty screen, 41%, 25, 34, 11, 23
+...
+All scenes avg.,48%, 25, 27, 22, 5
+```
+
+The times are averages per frame, in ms: the time is the rendering plus the
+part of the flush LVGL waits for. An exported UI in `ui/` takes precedence over
+the benchmark, as over the widgets demo.
+
 ## Make it your own
 
 Design your UI in the [LVGL Pro Editor](https://lvgl.io/pro) and export the C

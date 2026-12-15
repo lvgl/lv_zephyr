@@ -65,6 +65,10 @@ else()
       ${LVGL_DIR}/demos/widgets/lv_demo_widgets_profile.c
       ${LVGL_DIR}/demos/widgets/lv_demo_widgets_shop.c
   )
+  if(CONFIG_LV_USE_DEMO_BENCHMARK)
+    file(GLOB benchmark_sources ${LVGL_DIR}/demos/benchmark/*.c ${LVGL_DIR}/demos/benchmark/assets/*.c)
+    target_sources(app PRIVATE ${benchmark_sources})
+  endif()
 endif()
 
 # lv_fs_posix.c uses DT_DIR (a GNU/BSD extension). Zephyr sets

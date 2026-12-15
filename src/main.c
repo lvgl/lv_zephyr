@@ -47,6 +47,9 @@ int main(void)
 	/* Load one of your screens, e.g.:
 	 *     lv_screen_load(screen_1_create());
 	 */
+#elif defined(CONFIG_LV_USE_DEMO_BENCHMARK)
+	/* configs/benchmark.conf */
+	lv_demo_benchmark();
 #else
 	/* No UI exported yet: run the widgets demo.
 	 * Export your UI from the LVGL Pro Editor into ui/ to see it here.

@@ -31,4 +31,12 @@ config RENESAS_RX_ICUM
 	  IRQ pin detection and noise filter control of the Renesas RX ICUM,
 	  used by the Renesas RX external interrupt driver.
 
+config RENESAS_RX_ICUM_GRP_IRQ
+	bool "Renesas RX ICUM group interrupt"
+	default y
+	depends on DT_HAS_RENESAS_RX_ICUM_GRP_IRQ_ENABLED
+	depends on HAS_RENESAS_RX_FSP
+	help
+	  Renesas RX ICUM group interrupt
+
 endif # SOC_FAMILY_RENESAS_RX

@@ -14,6 +14,13 @@
 
 #define MAX_FACTOR_NUMBER 31
 
+/*
+ * The group ISR of this hal_renesas revision reads the callbacks from this table, but leaves
+ * defining it to the application.
+ */
+bsp_grp_irq_cb_t g_bsp_group_irq_callback_list[BSP_FEATURE_GROUP_IRQ_NUM_INTERRUPTS]
+					      [BSP_FEATURE_GROUP_IRQ_NUM_FACTORS];
+
 struct rx_grp_int_cfg {
 	/*  Group Interrupt Request Enable Register (GENxxx)  */
 	volatile uint32_t *gen;

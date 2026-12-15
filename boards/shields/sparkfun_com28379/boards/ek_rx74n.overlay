@@ -3,24 +3,29 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * The SparkFun COM-28379 on the EK-RX74N's breakout pin headers J1-J3. The display's pins
- * are also on the Arduino header (same MCU pins).
+ * are also on the Arduino header, the touch SPI pins on the mikroBUS header (same MCU pins).
  *
- *   module      breakout  Arduino   MCU pin
- *   VCC         J3-1      J10-4     3.3V
- *   GND         J3-59     J13-7     GND
- *   LED         J3-2      J10-4     3.3V (backlight)
- *   SCK         J3-8      D13       PA05 (RSPCK0-B)
- *   SDI (MOSI)  J3-27     D11       PA06 (MOSI0-B)
- *   SDO (MISO)  J3-30     D12       PA07 (not used: the display is write-only)
- *   CS          J3-29     D10       PA04 (GPIO)
- *   D/C         J1-58     D8        P110 (GPIO)
- *   RESET       J2-11     D9        PF04 (GPIO)
+ *   module      breakout  Arduino   mikroBUS  MCU pin
+ *   VCC         J3-1      J10-4     -         3.3V
+ *   GND         J3-59     J13-7     -         GND
+ *   LED         J3-2      J10-4     -         3.3V (backlight)
+ *   SCK         J3-8      D13       -         PA05 (RSPCK0-B)
+ *   SDI (MOSI)  J3-27     D11       -         PA06 (MOSI0-B)
+ *   SDO (MISO)  J3-30     D12       -         PA07 (not used: the display is write-only)
+ *   CS          J3-29     D10       -         PA04 (GPIO)
+ *   D/C         J1-58     D8        -         P110 (GPIO)
+ *   RESET       J2-11     D9        -         PF04 (GPIO)
+ *   T_CLK       J1-18     -         J25-4     P208 (RSPCK1-D)
+ *   T_DIN       J1-35     -         J25-6     P209 (MOSI1-D)
+ *   T_DO        J1-34     -         J25-5     P210 (MISO1-D)
+ *   T_CS        J1-23     -         J25-3     P211 (GPIO)
+ *   T_IRQ       J2-21     -         -         P201 (IRQ9)
  *
  * The module's spec asks for 3.6 V to 5.5 V on VCC, but no header carries 5 V as shipped
  * (J10-5 needs copper jumper E30); on 3.3 V its regulator runs in dropout, which works.
  * The signal pins take 3.3 V only.
  *
- * The SPI and DMA drivers are in modules/renesas_rx.
+ * The SPI, DMA and pin interrupt drivers are in modules/renesas_rx.
  */
 
 &sparkfun_com28379_mipi_dbi {
@@ -45,6 +50,15 @@
 				<RX_PSEL(0x10, 10, 6)>;
 		};
 	};
+
+	spi1_default: spi1_default {
+		group1 {
+			/* RSPCK1-D, MOSI1-D, MISO1-D */
+			psels = <RX_PSEL(0x10, 2, 8)>,
+				<RX_PSEL(0x10, 2, 9)>,
+				<RX_PSEL(0x10, 2, 10)>;
+		};
+	};
 };
 
 &dmac {
@@ -60,6 +74,39 @@
 	status = "okay";
 };
 
+&spi1 {
+	pinctrl-0 = <&spi1_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&ioport2 11 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	xpt2046: xpt2046@0 {
+		/* Zephyr's driver, reading the position while pressed (modules/xpt2046) */
+		compatible = "xptek,xpt2046-polling";
+		reg = <0>;
+		/* The XPT2046 clocks at most 2.5 MHz */
+		spi-max-frequency = <1000000>;
+		int-gpios = <&ioport2 1 GPIO_ACTIVE_LOW>;
+		/*
+		 * In the panel's native 240x320 portrait frame: the LVGL glue rotates touch points
+		 * by the display's rotation, but doesn't know about its h-mirror.
+		 */
+		touchscreen-size-x = <240>;
+		touchscreen-size-y = <320>;
+		screen-width = <240>;
+		screen-height = <320>;
+		inverted-y;
+		/* Raw ADC readings at the panel's edges, measured on this module */
+		min-x = <600>;
+		min-y = <330>;
+		max-x = <3600>;
+		max-y = <3730>;
+		/* Samples at light pressure, as a finger lands or lifts, are off by tens of pixels */
+		z-threshold = <1000>;
+		reads = <4>;
+	};
+};
+
 /* The SPI error interrupt */
 &group_irq_al1 {
 	status = "okay";
@@ -69,6 +116,14 @@
 	status = "okay";
 };
 
+&ioport2 {
+	status = "okay";
+};
+
 &ioporta {
+	status = "okay";
+};
+
+&port_irq9 {
 	status = "okay";
 };

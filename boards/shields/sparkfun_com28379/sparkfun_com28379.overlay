@@ -4,7 +4,7 @@
  *
  * SparkFun COM-28379: a 2.8" 320x240 TFT (ILI9341) with XPT2046 resistive touch, both on SPI
  * (the PJRC Teensy display). The module has no connector; it is wired with jumpers, so the
- * bus and the pins are in boards/<board>.overlay.
+ * bus, the pins and the touch controller's node are in boards/<board>.overlay.
  */
 
 #include <zephyr/dt-bindings/display/panel.h>
@@ -12,6 +12,12 @@
 / {
 	chosen {
 		zephyr,display = &ili9341;
+		zephyr,touch = &xpt2046;
+	};
+
+	lvgl_pointer {
+		compatible = "zephyr,lvgl-pointer-input";
+		input = <&xpt2046>;
 	};
 
 	/* spi-dev, dc-gpios and reset-gpios come from boards/<board>.overlay */

@@ -2,7 +2,8 @@
 
 The [EK-RX74N](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74n) is Renesas's evaluation kit
 for the RX74N (RXv3 core at 600 MHz, 1 MB MRAM, 1.6 MB SRAM). The board has no display of its own: this app
-drives a SparkFun COM-28379, a 2.8" 320x240 TFT with an ILI9341 controller, wired to its pin headers.
+drives a SparkFun COM-28379, a 2.8" 320x240 TFT with an ILI9341 controller and XPT2046 resistive touch,
+wired to its pin headers.
 
 ## Board setup
 
@@ -25,7 +26,8 @@ west flash
 python3 -m serial.tools.miniterm /dev/ttyUSB0 115200
 ```
 
-The widgets demo shows on the display, in landscape, with LVGL's performance monitor in its corner.
+The widgets demo shows on the display, in landscape, with LVGL's performance monitor in its corner, and
+reacts to touch.
 
 ## What happens
 
@@ -35,10 +37,10 @@ the build needs no `--shield` flag. The shield is in [boards/shields](../boards/
 Zephyr's LVGL module initializes LVGL and the display chosen as `zephyr,display` in the devicetree before
 `main()` runs. `main()` builds the widgets demo and runs LVGL's timer handler in a loop.
 
-Zephyr v4.5.0 has no driver for the RX74N's SPI (the RSPIA) or its DMA controller. They're in
-[modules/renesas_rx](../modules/renesas_rx/README.md), which the app's `CMakeLists.txt` adds for every board.
-[boards/pre-shield-overlays/ek_rx74n.overlay](../boards/pre-shield-overlays/ek_rx74n.overlay) adds their
-devicetree nodes, and the shield enables the ones the display uses:
+Zephyr v4.5.0 has no driver for the RX74N's SPI (the RSPIA), its DMA controller or its pin interrupts.
+They're in [modules/renesas_rx](../modules/renesas_rx/README.md), which the app's `CMakeLists.txt` adds for
+every board. [boards/pre-shield-overlays/ek_rx74n.overlay](../boards/pre-shield-overlays/ek_rx74n.overlay)
+adds their devicetree nodes, and the shield enables the ones the display and the touch use:
 
 - **`spi0`** (RSPIA0) runs Renesas's SPI_B driver at 37.5 MHz (150 MHz / 4), well above the ILI9341's rated
   10 MHz, but clean on this module and wiring. DMA channels 0 and 1 move the data, instead of an interrupt
@@ -47,6 +49,15 @@ devicetree nodes, and the shield enables the ones the display uses:
   GPIOs.
 - **Rotation 270 with h-mirror** turns the portrait panel to landscape. Rotation 90 alone shows a mirrored
   image on this panel.
+
+- **`spi1`** (RSPIA1) talks to the XPT2046 at 1 MHz (it's rated for 2.5 MHz), with interrupts: its
+  transfers are a few bytes long. Its pen interrupt output, T_IRQ, goes to P201, which is IRQ9.
+- **The touch driver** is a copy of Zephyr's in [modules/xpt2046](../modules/xpt2046/README.md), changed to
+  read the position every 10 ms while the panel is pressed. It averages 4 readings, and ignores those at
+  light pressure, which are off by tens of pixels as a finger lands or lifts.
+- **Input events go straight to LVGL** (`CONFIG_INPUT_MODE_SYNCHRONOUS`, in the shield's
+  `boards/ek_rx74n.conf`). Zephyr's input thread runs at the lowest priority: while LVGL renders, its
+  queue fills, and touch events are dropped, releases too.
 
 A full frame is 150 KB (320 x 240 x 2 bytes), which takes about 33 ms on the SPI. Redrawing the whole screen
 is limited by the SPI more than by the rendering.

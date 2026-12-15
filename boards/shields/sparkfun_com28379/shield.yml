@@ -4,3 +4,4 @@ shield:
   vendor: sparkfun
   supported_features:
     - display
+    - input

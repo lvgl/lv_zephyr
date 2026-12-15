@@ -27,6 +27,8 @@ list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ui.conf)
 # Drivers that Zephyr v4.5.0 lacks (Renesas RX: DMAC, SPI_B, GPIO pin interrupts), as a module of
 # this repo. Each one stays out of the build unless the devicetree enables its hardware.
 list(APPEND ZEPHYR_EXTRA_MODULES ${CMAKE_CURRENT_SOURCE_DIR}/modules/renesas_rx)
+# Zephyr's XPT2046 touch driver, reading the position while pressed (modules/xpt2046/README.md).
+list(APPEND ZEPHYR_EXTRA_MODULES ${CMAKE_CURRENT_SOURCE_DIR}/modules/xpt2046)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(lvgl_application)

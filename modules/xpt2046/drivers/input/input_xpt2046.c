@@ -1,11 +1,13 @@
 /*
  * Copyright (c) 2023 Seppo Takalo
+ * Copyright (c) 2026 LVGL
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define DT_DRV_COMPAT xptek_xpt2046
+#define DT_DRV_COMPAT xptek_xpt2046_polling
 
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/spi.h>
 #include <zephyr/input/input.h>
 #include <zephyr/input/input_touch.h>
@@ -26,15 +28,13 @@ struct xpt2046_config {
 	uint16_t screen_size_x;
 	uint16_t screen_size_y;
 	uint16_t reads;
+	uint16_t poll_period_ms;
 };
 struct xpt2046_data {
 	const struct device *dev;
 	struct gpio_callback int_gpio_cb;
-	struct k_work work;
-	struct k_work_delayable dwork;
+	struct k_work_delayable work;
 	uint8_t rbuf[9];
-	uint32_t last_x;
-	uint32_t last_y;
 	bool pressed;
 };
 
@@ -83,71 +83,43 @@ static void xpt2046_isr_handler(const struct device *dev, struct gpio_callback *
 	const struct xpt2046_config *config = data->dev->config;
 
 	gpio_remove_callback(config->int_gpio.port, &data->int_gpio_cb);
-	k_work_submit(&data->work);
+	k_work_reschedule(&data->work, K_NO_WAIT);
 }
 
-static int xpt2046_read_and_cumulate(const struct spi_dt_spec *bus, const struct spi_buf_set *tx,
-				     const struct spi_buf_set *rx, struct measurement *meas)
+static int xpt2046_read(const struct device *dev, struct measurement *meas)
 {
-	int ret = spi_transceive_dt(bus, tx, rx);
-
-	if (ret < 0) {
-		LOG_ERR("spi_transceive() %d\n", ret);
-		return ret;
-	}
-
-	uint8_t *buf = rx->buffers->buf;
-
-	meas->z += CONVERT_U16(buf, 1) + 4096 - CONVERT_U16(buf, 3);
-	meas->x += CONVERT_U16(buf, 5);
-	meas->y += CONVERT_U16(buf, 7);
-
-	return 0;
-}
-
-static void xpt2046_release_handler(struct k_work *kw)
-{
-	struct k_work_delayable *dw = k_work_delayable_from_work(kw);
-	struct xpt2046_data *data = CONTAINER_OF(dw, struct xpt2046_data, dwork);
-	struct xpt2046_config *config = (struct xpt2046_config *)data->dev->config;
-
-	if (!data->pressed) {
-		return;
-	}
-
-	/* Check if touch is still pressed */
-	if (gpio_pin_get_dt(&config->int_gpio) == 0) {
-		data->pressed = false;
-		input_report_key(data->dev, INPUT_BTN_TOUCH, 0, true, K_FOREVER);
-	} else {
-		/* Re-check later */
-		k_work_reschedule(&data->dwork, K_MSEC(10));
-	}
-}
-
-static void xpt2046_work_handler(struct k_work *kw)
-{
-	struct xpt2046_data *data = CONTAINER_OF(kw, struct xpt2046_data, work);
-	struct xpt2046_config *config = (struct xpt2046_config *)data->dev->config;
-	int ret;
-
+	const struct xpt2046_config *config = dev->config;
+	struct xpt2046_data *data = dev->data;
 	const struct spi_buf txb = {.buf = tbuf, .len = sizeof(tbuf)};
 	const struct spi_buf rxb = {.buf = data->rbuf, .len = sizeof(data->rbuf)};
 	const struct spi_buf_set tx_bufs = {.buffers = &txb, .count = 1};
 	const struct spi_buf_set rx_bufs = {.buffers = &rxb, .count = 1};
 
-	/* Run number of reads and calculate average */
-	int rounds = config->reads;
-	struct measurement meas = {0};
+	*meas = (struct measurement){0};
 
-	for (int i = 0; i < rounds; i++) {
-		if (xpt2046_read_and_cumulate(&config->bus, &tx_bufs, &rx_bufs, &meas) != 0) {
-			goto reenable_cb;
+	for (int i = 0; i < config->reads; i++) {
+		int ret = spi_transceive_dt(&config->bus, &tx_bufs, &rx_bufs);
+
+		if (ret < 0) {
+			LOG_ERR("spi_transceive() %d", ret);
+			return ret;
 		}
+
+		meas->z += CONVERT_U16(data->rbuf, 1) + 4096 - CONVERT_U16(data->rbuf, 3);
+		meas->x += CONVERT_U16(data->rbuf, 5);
+		meas->y += CONVERT_U16(data->rbuf, 7);
 	}
-	meas.x /= rounds;
-	meas.y /= rounds;
-	meas.z /= rounds;
+
+	meas->x /= config->reads;
+	meas->y /= config->reads;
+	meas->z /= config->reads;
+
+	return 0;
+}
+
+static void xpt2046_report(const struct device *dev, const struct measurement *meas)
+{
+	const struct xpt2046_config *config = dev->config;
 
 	/* Calculate Xp = M * Xt + C using fixed point aritchmetics, where
 	 * Xp is the point in screen coordinates, Xt is the touch coordinates.
@@ -156,40 +128,60 @@ static void xpt2046_work_handler(struct k_work *kw)
 	 */
 	int32_t mx = (config->screen_size_x << 16) / (config->max_x - config->min_x);
 	int32_t cx = (config->screen_size_x << 16) - mx * config->max_x;
-	int32_t x = mx * meas.x + cx;
+	int32_t x = mx * meas->x + cx;
 
 	x = (x < 0 ? 0 : x) >> 16;
 
 	int32_t my = (config->screen_size_y << 16) / (config->max_y - config->min_y);
 	int32_t cy = (config->screen_size_y << 16) - my * config->max_y;
-	int32_t y = my * meas.y + cy;
+	int32_t y = my * meas->y + cy;
 
 	y = (y < 0 ? 0 : y) >> 16;
 
-	bool pressed = meas.z > config->threshold;
+	LOG_DBG("raw: x=%4u y=%4u z=%4u ==> x=%4d y=%4d", meas->x, meas->y, meas->z, x, y);
 
-	/* Don't send any other than "pressed" events.
-	 * releasing seem to cause just random noise
-	 */
-	if (pressed) {
-		LOG_DBG("raw: x=%4u y=%4u ==> x=%4d y=%4d", meas.x, meas.y, x, y);
+	input_touchscreen_report_pos(dev, x, y, K_FOREVER);
+	input_report_key(dev, INPUT_BTN_TOUCH, 1, true, K_FOREVER);
+}
 
-		input_touchscreen_report_pos(data->dev, x, y, K_FOREVER);
-		input_report_key(data->dev, INPUT_BTN_TOUCH, 1, true, K_FOREVER);
+/*
+ * The pen interrupt gives an edge only when the panel is first pressed, so the position is read
+ * periodically for as long as the pen interrupt output stays active.
+ */
+static void xpt2046_work_handler(struct k_work *kw)
+{
+	struct k_work_delayable *dw = k_work_delayable_from_work(kw);
+	struct xpt2046_data *data = CONTAINER_OF(dw, struct xpt2046_data, work);
+	const struct xpt2046_config *config = data->dev->config;
+	struct measurement meas;
+	int ret;
 
-		data->last_x = x;
-		data->last_y = y;
-		data->pressed = pressed;
+	if (gpio_pin_get_dt(&config->int_gpio) > 0) {
+		/* Readings at light pressure are noise: wait for a firmer one or the release */
+		if (xpt2046_read(data->dev, &meas) == 0 && meas.z > config->threshold) {
+			xpt2046_report(data->dev, &meas);
+			data->pressed = true;
+		}
 
-		/* Ensure that we send released event */
-		k_work_reschedule(&data->dwork, K_MSEC(100));
+		k_work_reschedule(&data->work, K_MSEC(config->poll_period_ms));
+		return;
 	}
 
-reenable_cb:
+	if (data->pressed) {
+		data->pressed = false;
+		input_report_key(data->dev, INPUT_BTN_TOUCH, 0, true, K_FOREVER);
+	}
+
 	ret = gpio_add_callback(config->int_gpio.port, &data->int_gpio_cb);
 	if (ret < 0) {
 		LOG_ERR("Could not set gpio callback");
 		return;
+	}
+
+	/* A press that began before the callback was back gave no edge */
+	if (gpio_pin_get_dt(&config->int_gpio) > 0) {
+		gpio_remove_callback(config->int_gpio.port, &data->int_gpio_cb);
+		k_work_reschedule(&data->work, K_NO_WAIT);
 	}
 }
 
@@ -205,8 +197,7 @@ static int xpt2046_init(const struct device *dev)
 	}
 
 	data->dev = dev;
-	k_work_init(&data->work, xpt2046_work_handler);
-	k_work_init_delayable(&data->dwork, xpt2046_release_handler);
+	k_work_init_delayable(&data->work, xpt2046_work_handler);
 
 	if (!gpio_is_ready_dt(&config->int_gpio)) {
 		LOG_ERR_DEVICE_NOT_READY(config->int_gpio.port);
@@ -251,6 +242,7 @@ static int xpt2046_init(const struct device *dev)
 		.screen_size_x = DT_INST_PROP(index, touchscreen_size_x),                          \
 		.screen_size_y = DT_INST_PROP(index, touchscreen_size_y),                          \
 		.reads = DT_INST_PROP(index, reads),                                               \
+		.poll_period_ms = DT_INST_PROP(index, poll_period_ms),                             \
 		.common = INPUT_TOUCH_DT_INST_COMMON_CONFIG_INIT(index),                           \
 	};                                                                                         \
 	static struct xpt2046_data xpt2046_data_##index;                                           \

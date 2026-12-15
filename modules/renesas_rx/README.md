@@ -7,6 +7,7 @@ A board's overlay adds the nodes with `#include <lvgl/r5k574ncx.dtsi>`.
 
 | Driver | Kconfig | Devicetree | Upstream |
 |---|---|---|---|
+| DMA controller (DMACAa) | `DMA_RENESAS_RX` | `&dmac` | ours, not submitted yet |
 | GPIO with pin interrupts | `GPIO_RX_IOPORT_IRQ` | `&ioport0` to `&ioportg` | ours, not submitted yet |
 | ICUm IRQn pin interrupts | `RENESAS_RX_ICUM` | `&port_irq0` to `&port_irq31` | ours, not submitted yet |
 

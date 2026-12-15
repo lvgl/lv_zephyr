@@ -3,6 +3,15 @@
 
 if SOC_FAMILY_RENESAS_RX
 
+config DMA_RENESAS_RX
+	bool "Renesas RX DMAC"
+	default y
+	depends on DMA
+	depends on DT_HAS_RENESAS_RX_DMAC_ENABLED
+	help
+	  Enable the driver for the DMA controller (DMACAa) of Renesas RX MCUs
+	  such as the RX74N.
+
 config GPIO_RX_IOPORT_IRQ
 	bool "Renesas RX GPIO IO port driver with pin interrupts"
 	default y

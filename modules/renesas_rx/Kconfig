@@ -3,4 +3,13 @@
 
 if SOC_FAMILY_RENESAS_RX
 
+config RENESAS_RX_ICUM
+	bool "Renesas RX ICUM external pin interrupts"
+	default y
+	depends on DT_HAS_RENESAS_RX_ICUM_ENABLED
+	depends on HAS_RENESAS_RX_FSP
+	help
+	  IRQ pin detection and noise filter control of the Renesas RX ICUM,
+	  used by the Renesas RX external interrupt driver.
+
 endif # SOC_FAMILY_RENESAS_RX

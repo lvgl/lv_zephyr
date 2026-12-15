@@ -3,79 +3,118 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define DT_DRV_COMPAT renesas_rx_icu
+#define DT_DRV_COMPAT renesas_rx_icum
 
-#include <zephyr/device.h>
-#include <zephyr/irq.h>
-#include <soc.h>
-#include <zephyr/spinlock.h>
-#include <zephyr/drivers/interrupt_controller/intc_rx_icu.h>
-#include <zephyr/sw_isr_table.h>
 #include <errno.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/spinlock.h>
+#include <zephyr/sys/sys_io.h>
+#include <zephyr/sys/util.h>
+#include <zephyr/drivers/interrupt_controller/intc_rx_icu.h>
 
-#define IR_BASE_ADDRESS       DT_REG_ADDR_BY_NAME(DT_NODELABEL(icu), IR)
-#define IRQCR_BASE_ADDRESS    DT_REG_ADDR_BY_NAME(DT_NODELABEL(icu), IRQCR)
-#define IRQFLTE_BASE_ADDRESS  DT_REG_ADDR_BY_NAME(DT_NODELABEL(icu), IRQFLTE)
-#define IRQFLTC0_BASE_ADDRESS DT_REG_ADDR_BY_NAME(DT_NODELABEL(icu), IRQFLTC0)
+#define IR_BASE_ADDRESS    DT_INST_REG_ADDR_BY_NAME(0, IR)
+#define IRQCR_BASE_ADDRESS DT_INST_REG_ADDR_BY_NAME(0, IRQCR)
+#define SLIXR_BASE_ADDRESS DT_INST_REG_ADDR_BY_NAME(0, SLIXR)
 
-#define IRi_REG(i)    (IR_BASE_ADDRESS + (i))
-#define IRQCRi_REG(i) (IRQCR_BASE_ADDRESS + (i))
+#define IRQ_PIN_NUM 32U
+
+/* IRQ0 to IRQ15 have fixed vectors 64 to 79 */
+#define IRQ_PIN_FIXED_NUM    16U
+#define IRQ_PIN_FIXED_VECTOR 64U
+
+/* IRQ16 to IRQ31 reach vectors 128 to 143 when SLIXR0 to SLIXR15 hold 3FFh */
+#define IRQ_PIN_SLI_VECTOR 128U
+#define SLIXR_IRQ_PIN      0x3FFU
+
+#define IRQCR_IRQMD_MSK   GENMASK(1, 0)
+#define IRQCR_FCLKSEL_MSK GENMASK(6, 4)
+#define IRQCR_FLTEN       BIT(7)
+
+/* IRQCR.IRQMD codes, which are ordered differently from enum icu_irq_mode */
+static const uint8_t irqmd_codes[] = {
+	[ICU_LOW_LEVEL] = 3U,
+	[ICU_FALLING] = 0U,
+	[ICU_RISING] = 1U,
+	[ICU_BOTH_EDGE] = 2U,
+};
 
 static struct k_spinlock lock;
 
+static unsigned int irq_pin_vector(unsigned int pin_irqn)
+{
+	if (pin_irqn < IRQ_PIN_FIXED_NUM) {
+		return IRQ_PIN_FIXED_VECTOR + pin_irqn;
+	}
+
+	return IRQ_PIN_SLI_VECTOR + (pin_irqn - IRQ_PIN_FIXED_NUM);
+}
+
 void rx_icu_clear_ir_flag(unsigned int irqn)
 {
-	volatile uint8_t *icu_ir = (uint8_t *)IRi_REG(irqn);
-
-	/* Clear IR Register */
-	*icu_ir = 0x0;
+	sys_write8(0U, IR_BASE_ADDRESS + irqn);
 }
 
 int rx_icu_get_ir_flag(unsigned int irqn)
 {
-	volatile uint8_t *icu_ir = (uint8_t *)IRi_REG(irqn);
-
-	/* Return IR Register */
-	return *icu_ir;
+	return sys_read8(IR_BASE_ADDRESS + irqn);
 }
 
 int rx_icu_set_irq_control(unsigned int pin_irqn, enum icu_irq_mode mode)
 {
+	mem_addr_t irqcr = IRQCR_BASE_ADDRESS + pin_irqn;
+	k_spinlock_key_t key;
+	uint8_t val;
 
-	volatile uint8_t *icu_irqcr = (uint8_t *)IRQCRi_REG(pin_irqn);
-
-	if (mode >= ICU_MODE_NONE) {
+	if ((pin_irqn >= IRQ_PIN_NUM) || (mode >= ICU_MODE_NONE)) {
 		return -EINVAL;
 	}
 
-	/* Set IRQ Control Register */
-	*icu_irqcr = (uint8_t)(mode << 2);
+	key = k_spin_lock(&lock);
+
+	if (pin_irqn >= IRQ_PIN_FIXED_NUM) {
+		mem_addr_t slixr = SLIXR_BASE_ADDRESS +
+				   ((pin_irqn - IRQ_PIN_FIXED_NUM) * sizeof(uint16_t));
+
+		sys_write16(SLIXR_IRQ_PIN, slixr);
+	}
+
+	val = sys_read8(irqcr);
+	val = (val & ~IRQCR_IRQMD_MSK) | irqmd_codes[mode];
+	sys_write8(val, irqcr);
+
+	/* An edge seen under the previous detection mode must not fire once enabled */
+	if (mode != ICU_LOW_LEVEL) {
+		rx_icu_clear_ir_flag(irq_pin_vector(pin_irqn));
+	}
+
+	k_spin_unlock(&lock, key);
 
 	return 0;
 }
 
 void rx_icu_set_irq_dig_filt(unsigned int pin_irqn, rx_irq_dig_filt_t dig_filt)
 {
-	volatile uint8_t *icu_irqflte = (uint8_t *)IRQFLTE_BASE_ADDRESS;
-	volatile uint16_t *icu_irqfltc0 = (uint16_t *)IRQFLTC0_BASE_ADDRESS;
-	uint8_t temp_8bit;
-	uint16_t temp_16bit;
+	mem_addr_t irqcr = IRQCR_BASE_ADDRESS + pin_irqn;
+	k_spinlock_key_t key;
+	uint8_t val;
 
-	k_spinlock_key_t key = k_spin_lock(&lock);
-	/* Set IRQ Pin Digital Filter Setting Register 0 (IRQFLTC0) */
-	temp_16bit = *icu_irqfltc0;
-	temp_16bit &= (uint16_t) ~(0x0003 << (pin_irqn * 2));
-	temp_16bit |= ((uint16_t)(dig_filt.filt_clk_div) << (pin_irqn * 2));
-	*icu_irqfltc0 = temp_16bit;
-	k_spin_unlock(&lock, key);
+	if (pin_irqn >= IRQ_PIN_NUM) {
+		return;
+	}
 
 	key = k_spin_lock(&lock);
-	/* Set IRQ Pin Digital Filter Enable Register 0 (IRQFLTE0) */
-	temp_8bit = *icu_irqflte;
-	temp_8bit &= (uint8_t) ~(1 << pin_irqn);
-	temp_8bit |= (uint8_t)(dig_filt.filt_enable << pin_irqn);
-	*icu_irqflte = temp_8bit;
+
+	/* The sampling clock may only change while the filter is disabled */
+	val = sys_read8(irqcr) & ~IRQCR_FLTEN;
+	sys_write8(val, irqcr);
+
+	/* IRQ_CFG_PCLK_DIV1/8/32/64 are the FCLKSEL codes for PCLKB/1, /8, /32, /64 */
+	val = (val & ~IRQCR_FCLKSEL_MSK) | FIELD_PREP(IRQCR_FCLKSEL_MSK, dig_filt.filt_clk_div);
+	sys_write8(val, irqcr);
+
+	if (dig_filt.filt_enable == ENABLE_DIG_FILT) {
+		sys_write8(val | IRQCR_FLTEN, irqcr);
+	}
+
 	k_spin_unlock(&lock, key);
 }
-
-DEVICE_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, PRE_KERNEL_1, CONFIG_INTC_INIT_PRIORITY, NULL);

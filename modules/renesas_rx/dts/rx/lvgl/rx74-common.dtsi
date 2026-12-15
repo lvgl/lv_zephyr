@@ -1,0 +1,330 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * RX74x nodes of the drivers in this module, not in Zephyr v4.5.0: the IRQn pin interrupts.
+ */
+
+&icu {
+	ranges;
+
+	port_irq0: external-interrupt@87006c20 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c20 0x01>;
+		interrupts = <64 4>;
+		interrupt-parent = <&icu>;
+		channel = <0>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq1: external-interrupt@87006c21 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c21 0x01>;
+		interrupts = <65 4>;
+		interrupt-parent = <&icu>;
+		channel = <1>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq2: external-interrupt@87006c22 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c22 0x01>;
+		interrupts = <66 4>;
+		interrupt-parent = <&icu>;
+		channel = <2>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq3: external-interrupt@87006c23 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c23 0x01>;
+		interrupts = <67 4>;
+		interrupt-parent = <&icu>;
+		channel = <3>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq4: external-interrupt@87006c24 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c24 0x01>;
+		interrupts = <68 4>;
+		interrupt-parent = <&icu>;
+		channel = <4>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq5: external-interrupt@87006c25 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c25 0x01>;
+		interrupts = <69 4>;
+		interrupt-parent = <&icu>;
+		channel = <5>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq6: external-interrupt@87006c26 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c26 0x01>;
+		interrupts = <70 4>;
+		interrupt-parent = <&icu>;
+		channel = <6>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq7: external-interrupt@87006c27 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c27 0x01>;
+		interrupts = <71 4>;
+		interrupt-parent = <&icu>;
+		channel = <7>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq8: external-interrupt@87006c28 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c28 0x01>;
+		interrupts = <72 4>;
+		interrupt-parent = <&icu>;
+		channel = <8>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq9: external-interrupt@87006c29 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c29 0x01>;
+		interrupts = <73 4>;
+		interrupt-parent = <&icu>;
+		channel = <9>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq10: external-interrupt@87006c2a {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2a 0x01>;
+		interrupts = <74 4>;
+		interrupt-parent = <&icu>;
+		channel = <10>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq11: external-interrupt@87006c2b {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2b 0x01>;
+		interrupts = <75 4>;
+		interrupt-parent = <&icu>;
+		channel = <11>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq12: external-interrupt@87006c2c {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2c 0x01>;
+		interrupts = <76 4>;
+		interrupt-parent = <&icu>;
+		channel = <12>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq13: external-interrupt@87006c2d {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2d 0x01>;
+		interrupts = <77 4>;
+		interrupt-parent = <&icu>;
+		channel = <13>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq14: external-interrupt@87006c2e {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2e 0x01>;
+		interrupts = <78 4>;
+		interrupt-parent = <&icu>;
+		channel = <14>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq15: external-interrupt@87006c2f {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c2f 0x01>;
+		interrupts = <79 4>;
+		interrupt-parent = <&icu>;
+		channel = <15>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq16: external-interrupt@87006c30 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c30 0x01>;
+		interrupts = <128 4>;
+		interrupt-parent = <&icu>;
+		channel = <16>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq17: external-interrupt@87006c31 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c31 0x01>;
+		interrupts = <129 4>;
+		interrupt-parent = <&icu>;
+		channel = <17>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq18: external-interrupt@87006c32 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c32 0x01>;
+		interrupts = <130 4>;
+		interrupt-parent = <&icu>;
+		channel = <18>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq19: external-interrupt@87006c33 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c33 0x01>;
+		interrupts = <131 4>;
+		interrupt-parent = <&icu>;
+		channel = <19>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq20: external-interrupt@87006c34 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c34 0x01>;
+		interrupts = <132 4>;
+		interrupt-parent = <&icu>;
+		channel = <20>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq21: external-interrupt@87006c35 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c35 0x01>;
+		interrupts = <133 4>;
+		interrupt-parent = <&icu>;
+		channel = <21>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq22: external-interrupt@87006c36 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c36 0x01>;
+		interrupts = <134 4>;
+		interrupt-parent = <&icu>;
+		channel = <22>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq23: external-interrupt@87006c37 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c37 0x01>;
+		interrupts = <135 4>;
+		interrupt-parent = <&icu>;
+		channel = <23>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq24: external-interrupt@87006c38 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c38 0x01>;
+		interrupts = <136 4>;
+		interrupt-parent = <&icu>;
+		channel = <24>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq25: external-interrupt@87006c39 {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c39 0x01>;
+		interrupts = <137 4>;
+		interrupt-parent = <&icu>;
+		channel = <25>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq26: external-interrupt@87006c3a {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3a 0x01>;
+		interrupts = <138 4>;
+		interrupt-parent = <&icu>;
+		channel = <26>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq27: external-interrupt@87006c3b {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3b 0x01>;
+		interrupts = <139 4>;
+		interrupt-parent = <&icu>;
+		channel = <27>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq28: external-interrupt@87006c3c {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3c 0x01>;
+		interrupts = <140 4>;
+		interrupt-parent = <&icu>;
+		channel = <28>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq29: external-interrupt@87006c3d {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3d 0x01>;
+		interrupts = <141 4>;
+		interrupt-parent = <&icu>;
+		channel = <29>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq30: external-interrupt@87006c3e {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3e 0x01>;
+		interrupts = <142 4>;
+		interrupt-parent = <&icu>;
+		channel = <30>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+
+	port_irq31: external-interrupt@87006c3f {
+		compatible = "renesas,rx-external-interrupt";
+		reg = <0x87006c3f 0x01>;
+		interrupts = <143 4>;
+		interrupt-parent = <&icu>;
+		channel = <31>;
+		#port-irq-cells = <0>;
+		status = "disabled";
+	};
+};

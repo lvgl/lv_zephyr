@@ -15,6 +15,7 @@
 
 struct gpio_rx_irq_info {
 	const struct device *port_irq;
+	uint8_t channel;
 	const uint8_t *const pins;
 	size_t num;
 };
@@ -33,11 +34,22 @@ struct gpio_rx_data {
 	struct gpio_driver_data common;
 #ifdef CONFIG_RENESAS_RX_EXTERNAL_INTERRUPT
 	sys_slist_t callbacks;
-	struct k_spinlock lock;
 #endif
 };
 
 #ifdef CONFIG_RENESAS_RX_EXTERNAL_INTERRUPT
+#define GPIO_RX_IRQ_NUM 32
+
+/* An RX74x port has up to 16 pins; the + 1 keeps 0 free to mean "no pin" */
+#define GPIO_RX_PIN_ID(port_num, pin) ((((port_num) << 4) | (pin)) + 1)
+
+/*
+ * The hardware manual allows ISEL on only one of the pins wired to an IRQn: per IRQn,
+ * the GPIO_RX_PIN_ID() of that pin, 0 when none.
+ */
+static uint16_t gpio_rx_irq_owners[GPIO_RX_IRQ_NUM];
+static struct k_spinlock gpio_rx_irq_lock;
+
 static const struct gpio_rx_irq_info *query_irq_info(const struct device *dev, uint32_t pin)
 {
 	const struct gpio_rx_config *config = dev->config;
@@ -170,10 +182,11 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 					   enum gpio_int_mode mode, enum gpio_int_trig trig)
 {
 	const struct gpio_rx_config *cfg = dev->config;
-	struct gpio_rx_data *data = dev->data;
 	int ret = 0;
 	k_spinlock_key_t key;
 	const struct gpio_rx_irq_info *irq_info = query_irq_info(dev, pin);
+	uint16_t pin_id = GPIO_RX_PIN_ID(cfg->port_num, pin);
+	uint16_t *owner;
 	struct rx_pinctrl_soc_pin pincfg = {
 		.port_num = cfg->port_num,
 		.pin_num = pin,
@@ -187,7 +200,14 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 		return -EWOULDBLOCK;
 	}
 
-	key = k_spin_lock(&data->lock);
+	key = k_spin_lock(&gpio_rx_irq_lock);
+
+	owner = &gpio_rx_irq_owners[irq_info->channel];
+	if ((*owner != 0) && (*owner != pin_id)) {
+		/* Another pin has the IRQn: there is nothing of this pin's to disable */
+		ret = ((mode & GPIO_INT_ENABLE) != 0) ? -EBUSY : 0;
+		goto end;
+	}
 
 	pincfg.pfs_cfg = R_PFS->PORT[cfg->port_num].PIN[pin].PmnPFS;
 
@@ -219,15 +239,18 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 			(void)pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
 			goto end;
 		}
+
+		*owner = pin_id;
 	}
 
 	if ((mode & GPIO_INT_DISABLE) != 0) {
 		gpio_rx_interrupt_unset(irq_info->port_irq, cfg->port_num, pin);
 		WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 0);
 		ret = pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
+		*owner = 0;
 	}
 end:
-	k_spin_unlock(&data->lock, key);
+	k_spin_unlock(&gpio_rx_irq_lock, key);
 	return ret;
 }
 
@@ -272,6 +295,7 @@ static DEVICE_API(gpio, gpio_rx_drv_api_funcs) = {
 #define GPIO_RX_IRQ_INFO(n, p, i)                                                                  \
 	{                                                                                          \
 		.port_irq = DEVICE_DT_GET_OR_NULL(DT_PHANDLE_BY_IDX(n, port_irqs, i)),             \
+		.channel = DT_PROP(DT_PHANDLE_BY_IDX(n, port_irqs, i), channel),                   \
 		.pins = CONCAT(n, ___pins##i),                                                     \
 		.num = ARRAY_SIZE(CONCAT(n, ___pins##i)),                                          \
 	},

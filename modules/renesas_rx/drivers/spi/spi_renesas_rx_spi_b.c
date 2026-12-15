@@ -428,6 +428,11 @@ static int rx_spi_b_configure(const struct device *dev, const struct spi_config 
 		return -EINVAL;
 	}
 
+	/* Internal loopback: the receiver reads the transmitted data instead of the MISO pin */
+	if ((config->operation & SPI_MODE_LOOP) != 0U) {
+		data->spi.p_regs->SPPCR_b.SPLP2 = 1;
+	}
+
 	data->context.config = config;
 
 	return 0;

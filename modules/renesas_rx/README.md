@@ -13,7 +13,7 @@ A board's overlay adds the nodes with `#include <lvgl/r5k574ncx.dtsi>` (RX74N) o
 | FSP `r_spi_b` module (`hal/r_spi_b`) | with SPI_B | | hal_renesas aff227d |
 | ICUm group interrupts (SPI error interrupt) | `RENESAS_RX_ICUM_GRP_IRQ` | `&group_irq_*` | in Zephyr after v4.5.0 |
 | GPIO with pin interrupts | `GPIO_RX_IOPORT_IRQ` | `&ioport0` to `&ioportg` | ours, not submitted yet |
-| ICUm IRQn pin interrupts | `RENESAS_RX_ICUM` | `&port_irq0` to `&port_irq31` | ours, not submitted yet |
+| ICUm IRQn pin interrupts | `RENESAS_RX_ICUM` | `&icu`; the pins' `&port_irq0` to `&port_irq31` go through it | ours, not submitted yet |
 
 Where the copies differ from Zephyr's code, to run out of tree on v4.5.0:
 

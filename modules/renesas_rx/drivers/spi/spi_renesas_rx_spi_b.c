@@ -803,8 +803,18 @@ static int rx_spi_b_transceive_common(const struct device *dev, const struct spi
 
 	ret = spi_context_wait_for_completion(&data->context);
 	if (ret != 0) {
-		/* Abort the transfer and drop a completion a late ISR may still signal. */
+		/*
+		 * Abort the transfer and drop a completion a late ISR may still signal. As in
+		 * the FSP's own stops: clearing SPE raises a transmit request, which
+		 * R_BSP_IrqEnable() clears again with any receive request left, and the idle
+		 * interrupt stays off until the next transfer enables it.
+		 */
+		R_BSP_IrqDisable(data->fsp_config.tei_irq);
+		R_BSP_IrqDisable(data->fsp_config.txi_irq);
+		R_BSP_IrqDisable(data->fsp_config.rxi_irq);
 		p_spi_reg->SPCR_b.SPE = 0;
+		R_BSP_IrqEnable(data->fsp_config.rxi_irq);
+		R_BSP_IrqEnable(data->fsp_config.txi_irq);
 #ifdef CONFIG_SPI_RENESAS_RX_SPI_B_DMA
 		/* The DMA must not reach the caller's buffers once the call has returned */
 		rx_spi_b_dma_abort(data);

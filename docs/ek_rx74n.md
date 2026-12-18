@@ -80,8 +80,9 @@ adds their devicetree nodes, and the shield enables the ones the display and the
   read the position every 10 ms while the panel is pressed. It averages 4 readings, and ignores those at
   light pressure, which are off by tens of pixels as a finger lands or lifts.
 - **Input events go straight to LVGL** (`CONFIG_INPUT_MODE_SYNCHRONOUS`, in the shield's
-  `boards/ek_rx74n.conf`). Zephyr's input thread runs at the lowest priority: while LVGL renders, its
-  queue fills, and touch events are dropped, releases too.
+  `boards/ek_rx74n.conf`), reported from the driver's context. Otherwise they would go through Zephyr's
+  input thread, which runs at the lowest priority: while LVGL renders, its queue would fill, and touch
+  events would be dropped, releases too.
 
 LVGL renders into a buffer a tenth of the screen in size (15 KB), and sends each part to the display when
 it's drawn. A full frame is 150 KB (320 x 240 x 2 bytes), about 33 ms on the SPI, longer than it takes to

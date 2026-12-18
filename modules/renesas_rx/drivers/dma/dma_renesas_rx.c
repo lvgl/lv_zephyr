@@ -216,6 +216,11 @@ static int dma_rx_dmac_reload(const struct device *dev, uint32_t channel, uint32
 	}
 
 	data_size = data->chan[channel].data_size;
+	if (data_size == 0U) {
+		/* Not configured yet */
+		return -EINVAL;
+	}
+
 	count = size / data_size;
 	if ((count == 0U) || (count > DMAC_MAX_COUNT) || ((size % data_size) != 0U)) {
 		return -EINVAL;

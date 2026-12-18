@@ -235,8 +235,11 @@ static int gpio_rx_pin_interrupt_configure(const struct device *dev, gpio_pin_t 
 
 		ret = gpio_rx_interrupt_set(irq_info->port_irq, &callback);
 		if (ret < 0) {
-			WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 0);
-			(void)pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
+			/* A pin that already had the IRQn keeps it, with its previous settings */
+			if (*owner == 0) {
+				WRITE_BIT(pincfg.pfs_cfg, R_PFS_PORT_PIN_PmnPFS_ISEL_Pos, 0);
+				(void)pinctrl_configure_pins(&pincfg, 1, PINCTRL_REG_NONE);
+			}
 			goto end;
 		}
 

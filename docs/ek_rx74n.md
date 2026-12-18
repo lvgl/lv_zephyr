@@ -19,7 +19,7 @@ wired to its pin headers.
 
 ## Wiring
 
-The pins are the ones the EK-RX74M can spare too, so the same firmware pinout works on both
+The pins are the ones the [EK-RX74M](ek_rx74m.md) can spare too, so the same firmware pinout works on both
 boards, with the jumpers at other header positions.
 
 | Module | Header pin | MCU pin |

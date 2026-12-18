@@ -1,0 +1,9 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The RX74M (R5K574M) with the drivers of this module. Its ports and their IRQn pins are the
+ * RX74N's: the RX74M adds EtherCAT and a second Ethernet channel, not pins.
+ */
+
+#include <lvgl/r5k574ncx.dtsi>

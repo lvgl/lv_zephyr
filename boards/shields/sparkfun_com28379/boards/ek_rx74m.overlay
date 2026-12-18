@@ -1,0 +1,25 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The SparkFun COM-28379 on the EK-RX74M's breakout pin headers J1 and J3: the EK-RX74N's MCU pins,
+ * at other header positions. Its PA04-PA07 go to an Ethernet PHY and its P201 to the microSD slot.
+ *
+ *   module      header  MCU pin
+ *   VCC         J1-1    3.3V
+ *   GND         J1-39   GND
+ *   LED         J1-2    3.3V (backlight)
+ *   SCK         J3-9    P506 (RSPCK2-B)
+ *   SDI (MOSI)  J3-7    P504 (MOSI2-B)
+ *   SDO (MISO)  J3-8    P505 (MISO2-B, unused: the display is write-only)
+ *   CS          J3-10   P507 (GPIO)
+ *   D/C         J3-17   P806 (GPIO)
+ *   RESET       J3-3    P500 (GPIO)
+ *   T_CLK       J1-23   P208 (RSPCK1-D)
+ *   T_DIN       J1-24   P209 (MOSI1-D)
+ *   T_DO        J1-25   P210 (MISO1-D)
+ *   T_CS        J1-26   P211 (GPIO)
+ *   T_IRQ       J3-13   P802 (IRQ2)
+ */
+
+#include "ek_rx74n.overlay"

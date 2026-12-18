@@ -84,6 +84,7 @@ clicks act as touch input, and the Zephyr shell is available in the terminal.
 | [EK-RA6M3](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra6m3-evaluation-kit-ra6m3-mcu-group) | `west blobs fetch hal_renesas`, then `west build -p -b ek_ra6m3` |
 | [EK-RA8D2](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8d2-evaluation-kit-ra8d2-mcu-group) | `west build -p -b ek_ra8d2/r7ka8d2kflcac/cm85` |
 | [EK-RX74N](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74n) with a SparkFun COM-28379 display ([setup](docs/ek_rx74n.md)) | `west build -p -b ek_rx74n` |
+| [EK-RX74M](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74m) with a SparkFun COM-28379 display ([setup](docs/ek_rx74m.md)) | `west build -p -b ek_rx74m` |
 | [STM32U5G9J-DK2](https://www.st.com/en/evaluation-tools/stm32u5g9j-dk2.html) | `west build -p -b stm32u5g9j_dk2` |
 | [FRDM-MCXN947](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN947) | `west build -p -b frdm_mcxn947/mcxn947/cpu0` |
 | [MIMXRT1170-EVK](https://www.nxp.com/design/design-center/development-boards-and-designs/MIMXRT1170-EVK) | `west build -p -b mimxrt1170_evk@B/mimxrt1176/cm7` |

@@ -62,6 +62,16 @@ config SPI_RENESAS_RX_SPI_B_USE_HW_SS
 	help
 	  Use Chip Select pin instead of software Chip Select.
 
+config SPI_RENESAS_RX_SPI_B_DMA
+	bool "Renesas RX SPI-B DMA support"
+	default y
+	depends on SPI_RENESAS_RX_SPI_B_INTERRUPT
+	depends on $(dt_compat_any_has_prop,$(DT_COMPAT_RENESAS_RX_SPI_B),dmas)
+	select DMA
+	help
+	  Move the data of the instances that have dmas by DMA in controller
+	  mode, instead of one interrupt per frame.
+
 endif # SPI_RENESAS_RX_SPI_B
 
 endif # SOC_FAMILY_RENESAS_RX

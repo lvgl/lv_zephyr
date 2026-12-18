@@ -8,7 +8,7 @@ A board's overlay adds the nodes with `#include <lvgl/r5k574ncx.dtsi>`.
 | Driver | Kconfig | Devicetree | Upstream |
 |---|---|---|---|
 | DMA controller (DMACAa) | `DMA_RENESAS_RX` | `&dmac` | ours, not submitted yet |
-| SPI_B (RSPIA) | `SPI_RENESAS_RX_SPI_B` | `&spi0`, `&spi1` | Renesas's zephyr#126774, with our changes on top |
+| SPI_B (RSPIA), with DMA | `SPI_RENESAS_RX_SPI_B` | `&spi0`, `&spi1` | Renesas's zephyr#126774, with our changes on top |
 | FSP `r_spi_b` module (`hal/r_spi_b`) | with SPI_B | | hal_renesas aff227d |
 | ICUm group interrupts (SPI error interrupt) | `RENESAS_RX_ICUM_GRP_IRQ` | `&group_irq_*` | in Zephyr after v4.5.0 |
 | GPIO with pin interrupts | `GPIO_RX_IOPORT_IRQ` | `&ioport0` to `&ioportg` | ours, not submitted yet |

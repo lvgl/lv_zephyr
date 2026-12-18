@@ -2,24 +2,24 @@
  * Copyright (c) 2026 LVGL
  * SPDX-License-Identifier: Apache-2.0
  *
- * The SparkFun COM-28379 on the EK-RX74N's breakout pin headers J1-J3. The display's pins
- * are also on the Arduino header, the touch SPI pins on the mikroBUS header (same MCU pins).
+ * The SparkFun COM-28379 on the EK-RX74N's breakout pin headers J1 and J2. The MCU pins are the ones
+ * the EK-RX74M can spare too.
  *
- *   module      breakout  Arduino   mikroBUS  MCU pin
- *   VCC         J3-1      J10-4     -         3.3V
- *   GND         J3-59     J13-7     -         GND
- *   LED         J3-2      J10-4     -         3.3V (backlight)
- *   SCK         J3-8      D13       -         PA05 (RSPCK0-B)
- *   SDI (MOSI)  J3-27     D11       -         PA06 (MOSI0-B)
- *   SDO (MISO)  J3-30     D12       -         PA07 (not used: the display is write-only)
- *   CS          J3-29     D10       -         PA04 (GPIO)
- *   D/C         J1-58     D8        -         P110 (GPIO)
- *   RESET       J2-11     D9        -         PF04 (GPIO)
- *   T_CLK       J1-18     -         J25-4     P208 (RSPCK1-D)
- *   T_DIN       J1-35     -         J25-6     P209 (MOSI1-D)
- *   T_DO        J1-34     -         J25-5     P210 (MISO1-D)
- *   T_CS        J1-23     -         J25-3     P211 (GPIO)
- *   T_IRQ       J2-21     -         -         P201 (IRQ9)
+ *   module      header  MCU pin
+ *   VCC         J2-1    3.3V
+ *   GND         J2-40   GND
+ *   LED         J1-1    3.3V (backlight)
+ *   SCK         J2-7    P506 (RSPCK2-B)
+ *   SDI (MOSI)  J2-31   P504 (MOSI2-B)
+ *   SDO (MISO)  J2-32   P505 (MISO2-B, unused: the display is write-only)
+ *   CS          J2-20   P507 (GPIO)
+ *   D/C         J2-17   P806 (GPIO)
+ *   RESET       J2-37   P500 (GPIO)
+ *   T_CLK       J1-18   P208 (RSPCK1-D)
+ *   T_DIN       J1-35   P209 (MOSI1-D)
+ *   T_DO        J1-34   P210 (MISO1-D)
+ *   T_CS        J1-23   P211 (GPIO)
+ *   T_IRQ       J2-33   P802 (IRQ2)
  *
  * The module's spec asks for 3.6 V to 5.5 V on VCC, but no header carries 5 V as shipped
  * (J10-5 needs copper jumper E30); on 3.3 V its regulator runs in dropout, which works.
@@ -29,9 +29,9 @@
  */
 
 &sparkfun_com28379_mipi_dbi {
-	spi-dev = <&spi0>;
-	dc-gpios = <&ioport1 10 GPIO_ACTIVE_HIGH>;
-	reset-gpios = <&ioportf 4 GPIO_ACTIVE_LOW>;
+	spi-dev = <&spi2>;
+	dc-gpios = <&ioport8 6 GPIO_ACTIVE_HIGH>;
+	reset-gpios = <&ioport5 0 GPIO_ACTIVE_LOW>;
 };
 
 &ili9341 {
@@ -43,11 +43,12 @@
 };
 
 &pinctrl {
-	spi0_default: spi0_default {
+	spi2_default: spi2_default {
 		group1 {
-			/* RSPCK0-B, MOSI0-B. PSEL 0x10 is RSPI (RX_PSEL_SPI after Zephyr v4.5.0) */
-			psels = <RX_PSEL(0x10, 10, 5)>,
-				<RX_PSEL(0x10, 10, 6)>;
+			/* RSPCK2-B, MOSI2-B, MISO2-B. PSEL 0x10 is RSPI (RX_PSEL_SPI after Zephyr v4.5.0) */
+			psels = <RX_PSEL(0x10, 5, 6)>,
+				<RX_PSEL(0x10, 5, 4)>,
+				<RX_PSEL(0x10, 5, 5)>;
 		};
 	};
 
@@ -65,10 +66,10 @@
 	status = "okay";
 };
 
-&spi0 {
-	pinctrl-0 = <&spi0_default>;
+&spi2 {
+	pinctrl-0 = <&spi2_default>;
 	pinctrl-names = "default";
-	cs-gpios = <&ioporta 4 GPIO_ACTIVE_LOW>;
+	cs-gpios = <&ioport5 7 GPIO_ACTIVE_LOW>;
 	dmas = <&dmac 0>, <&dmac 1>;
 	dma-names = "rx", "tx";
 	status = "okay";
@@ -86,7 +87,7 @@
 		reg = <0>;
 		/* The XPT2046 clocks at most 2.5 MHz */
 		spi-max-frequency = <1000000>;
-		int-gpios = <&ioport2 1 GPIO_ACTIVE_LOW>;
+		int-gpios = <&ioport8 2 GPIO_ACTIVE_LOW>;
 		/*
 		 * In the panel's native 240x320 portrait frame: the LVGL glue rotates touch points
 		 * by the display's rotation, but doesn't know about its h-mirror.
@@ -112,18 +113,18 @@
 	status = "okay";
 };
 
-&ioport1 {
-	status = "okay";
-};
-
 &ioport2 {
 	status = "okay";
 };
 
-&ioporta {
+&ioport5 {
 	status = "okay";
 };
 
-&port_irq9 {
+&ioport8 {
+	status = "okay";
+};
+
+&port_irq2 {
 	status = "okay";
 };

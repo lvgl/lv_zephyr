@@ -8,7 +8,7 @@ A board's overlay adds the nodes with `#include <lvgl/r5k574ncx.dtsi>`.
 | Driver | Kconfig | Devicetree | Upstream |
 |---|---|---|---|
 | DMA controller (DMACAa) | `DMA_RENESAS_RX` | `&dmac` | ours, not submitted yet |
-| SPI_B (RSPIA), with DMA | `SPI_RENESAS_RX_SPI_B` | `&spi0`, `&spi1` | Renesas's zephyr#126774, with our changes on top |
+| SPI_B (RSPIA), with DMA | `SPI_RENESAS_RX_SPI_B` | `&spi0` to `&spi2` | Renesas's zephyr#126774, with our changes on top |
 | FSP `r_spi_b` module (`hal/r_spi_b`) | with SPI_B | | hal_renesas aff227d |
 | ICUm group interrupts (SPI error interrupt) | `RENESAS_RX_ICUM_GRP_IRQ` | `&group_irq_*` | in Zephyr after v4.5.0 |
 | GPIO with pin interrupts | `GPIO_RX_IOPORT_IRQ` | `&ioport0` to `&ioportg` | ours, not submitted yet |
@@ -23,7 +23,7 @@ Where the copies differ from Zephyr's code, to run out of tree on v4.5.0:
 - **SPI_B:** `ISR_CALL` sets `g_current_isr_number` itself instead of using the hal's
   `BSP_ICU_IRQ_HANDLER`, which at v4.5.0's hal_renesas revision re-enables interrupts inside the ISR.
   `DEVICE_DT_INST_ASSUME_ANY()` and `spi_context_clear_completion()`, which v4.5.0 lacks, are defined
-  in the driver.
+  in the driver. `spi2` (RSPIA2) isn't in #126774.
 - **Group interrupts:** the driver defines `g_bsp_group_irq_callback_list`, which v4.5.0's hal reads
   but doesn't define.
 - **FSP `r_spi_b`:** the four files from hal_renesas aff227d are built here, so hal_renesas stays at

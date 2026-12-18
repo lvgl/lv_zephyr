@@ -493,4 +493,18 @@
 		interrupt-names = "spri", "spti", "spci", "spei";
 		status = "disabled";
 	};
+
+	spi2: spi@8745c200 {
+		compatible = "renesas,rx-spi-b";
+		reg = <0x8745c200 0x100>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		channel = <2>;
+		clocks = <&pclka MSTPC 23>;
+		clock-names = "spiclk";
+		interrupts-extended = <&icu 178 1>, <&icu 179 1>, <&icu 180 1>,
+				      <&group_irq_al1 28 1>;
+		interrupt-names = "spri", "spti", "spci", "spei";
+		status = "disabled";
+	};
 };

@@ -14,9 +14,33 @@ wired to its pin headers.
 - `west flash` uses the [Renesas Flash Programmer](https://www.renesas.com/en/software-tool/renesas-flash-programmer-programming-gui)
   command line tool, `rfp-cli`, which must be on your `PATH`.
 - **The display** has no connector for the EK-RX74N: wire it with jumper cables to the breakout pin headers
-  J1-J3, as the table in
-  [boards/shields/sparkfun_com28379/boards/ek_rx74n.overlay](../boards/shields/sparkfun_com28379/boards/ek_rx74n.overlay)
-  lists. Power it from 3.3 V: no header carries 5 V as shipped, and the module's regulator works in dropout.
+  J1 and J2, as the table below lists. Power it from 3.3 V: no header carries 5 V as shipped, and the module's
+  regulator works in dropout.
+
+## Wiring
+
+The pins are the ones the EK-RX74M can spare too, so the same firmware pinout works on both
+boards, with the jumpers at other header positions.
+
+| Module | Header pin | MCU pin |
+|---|---|---|
+| VCC | J2-1 | 3.3 V |
+| GND | J2-40 | GND |
+| LED | J1-1 | 3.3 V (backlight) |
+| SCK | J2-7 | P506 (RSPCK2-B) |
+| SDI (MOSI) | J2-31 | P504 (MOSI2-B) |
+| SDO (MISO) | J2-32 | P505 (MISO2-B, unused: the display is write-only) |
+| CS | J2-20 | P507 (GPIO) |
+| D/C | J2-17 | P806 (GPIO) |
+| RESET | J2-37 | P500 (GPIO) |
+| T_CLK | J1-18 | P208 (RSPCK1-D) |
+| T_DIN | J1-35 | P209 (MOSI1-D) |
+| T_DO | J1-34 | P210 (MISO1-D) |
+| T_CS | J1-23 | P211 (GPIO) |
+| T_IRQ | J2-33 | P802 (IRQ2) |
+
+The module's spec asks for 3.6 V to 5.5 V on VCC, but its regulator works from 3.3 V. The signal pins take
+3.3 V only.
 
 ## Build, flash, and watch the console
 
@@ -42,16 +66,16 @@ They're in [modules/renesas_rx](../modules/renesas_rx/README.md), which the app'
 every board. [boards/pre-shield-overlays/ek_rx74n.overlay](../boards/pre-shield-overlays/ek_rx74n.overlay)
 adds their devicetree nodes, and the shield enables the ones the display and the touch use:
 
-- **`spi0`** (RSPIA0) runs Renesas's SPI_B driver at 37.5 MHz (150 MHz / 4), well above the ILI9341's rated
+- **`spi2`** (RSPIA2) runs Renesas's SPI_B driver at 37.5 MHz (150 MHz / 4), well above the ILI9341's rated
   10 MHz, but clean on this module and wiring. DMA channels 0 and 1 move the data, instead of an interrupt
   for every byte.
-- **The ILI9341** sits behind Zephyr's MIPI DBI driver on `spi0`, with the chip select, D/C and reset on
+- **The ILI9341** sits behind Zephyr's MIPI DBI driver on `spi2`, with the chip select, D/C and reset on
   GPIOs.
 - **Rotation 270 with h-mirror** turns the portrait panel to landscape. Rotation 90 alone shows a mirrored
   image on this panel.
 
 - **`spi1`** (RSPIA1) talks to the XPT2046 at 1 MHz (it's rated for 2.5 MHz), with interrupts: its
-  transfers are a few bytes long. Its pen interrupt output, T_IRQ, goes to P201, which is IRQ9.
+  transfers are a few bytes long. Its pen interrupt output, T_IRQ, goes to P802, which is IRQ2.
 - **The touch driver** is a copy of Zephyr's in [modules/xpt2046](../modules/xpt2046/README.md), changed to
   read the position every 10 ms while the panel is pressed. It averages 4 readings, and ignores those at
   light pressure, which are off by tens of pixels as a finger lands or lifts.

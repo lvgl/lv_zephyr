@@ -1,0 +1,14 @@
+# Copyright (c) 2026 LVGL
+# SPDX-License-Identifier: Apache-2.0
+
+config INPUT_XPT2046_POLLING
+	bool "XPT2046 resistive touch panel driver, sampling while pressed"
+	default y
+	depends on INPUT
+	depends on DT_HAS_XPTEK_XPT2046_POLLING_ENABLED
+	select SPI
+	select GPIO
+	select INPUT_TOUCH
+	help
+	  Zephyr's XPT2046 driver, reading the position periodically while the
+	  panel is pressed instead of only on the pen interrupt's edges.

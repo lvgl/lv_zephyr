@@ -1,0 +1,7 @@
+shield:
+  name: sparkfun_com28379
+  full_name: SparkFun COM-28379 2.8" 320x240 TFT with touch (ILI9341, XPT2046)
+  vendor: sparkfun
+  supported_features:
+    - display
+    - input

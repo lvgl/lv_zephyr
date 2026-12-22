@@ -1,0 +1,132 @@
+/*
+ * Copyright (c) 2026 LVGL
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The SparkFun COM-28379 on the EK-RX74N's breakout pin headers J1 and J2. The MCU pins are the ones
+ * the EK-RX74M can spare too, so its overlay includes this one.
+ *
+ *   module      header  MCU pin
+ *   VCC         J2-1    3.3V
+ *   GND         J2-40   GND
+ *   LED         J1-1    3.3V (backlight)
+ *   SCK         J2-7    P506 (RSPCK2-B)
+ *   SDI (MOSI)  J2-31   P504 (MOSI2-B)
+ *   SDO (MISO)  J2-32   P505 (MISO2-B, unused: the display is write-only)
+ *   CS          J2-20   P507 (GPIO)
+ *   D/C         J2-17   P806 (GPIO)
+ *   RESET       J2-37   P500 (GPIO)
+ *   T_CLK       J1-18   P208 (RSPCK1-D)
+ *   T_DIN       J1-35   P209 (MOSI1-D)
+ *   T_DO        J1-34   P210 (MISO1-D)
+ *   T_CS        J1-23   P211 (GPIO)
+ *   T_IRQ       J2-33   P802 (IRQ2)
+ *
+ * The module's spec asks for 3.6 V to 5.5 V on VCC, but no header carries 5 V as shipped
+ * (J10-5 needs copper jumper E30); on 3.3 V its regulator runs in dropout, which works.
+ * The signal pins take 3.3 V only.
+ *
+ * The SPI, DMA and pin interrupt drivers are in modules/renesas_rx.
+ */
+
+&sparkfun_com28379_mipi_dbi {
+	spi-dev = <&spi2>;
+	dc-gpios = <&ioport8 6 GPIO_ACTIVE_HIGH>;
+	reset-gpios = <&ioport5 0 GPIO_ACTIVE_LOW>;
+};
+
+&ili9341 {
+	/*
+	 * PCLKA 150 MHz / 2 / (SPBR + 1) gives 25 MHz with SPBR 2, well above the ILI9341's rated
+	 * 10 MHz, but clean on this module and jumper wiring. The next step, 37.5 MHz, works on the
+	 * EK-RX74N but not on the EK-RX74M: there SCK gets extra clock edges, probably reflections
+	 * on the wiring, and the transfers stall.
+	 */
+	mipi-max-frequency = <25000000>;
+};
+
+&pinctrl {
+	spi2_default: spi2_default {
+		group1 {
+			/* RSPCK2-B, MOSI2-B, MISO2-B. PSEL 0x10 is RSPI (RX_PSEL_SPI after Zephyr v4.5.0) */
+			psels = <RX_PSEL(0x10, 5, 6)>,
+				<RX_PSEL(0x10, 5, 4)>,
+				<RX_PSEL(0x10, 5, 5)>;
+		};
+	};
+
+	spi1_default: spi1_default {
+		group1 {
+			/* RSPCK1-D, MOSI1-D, MISO1-D */
+			psels = <RX_PSEL(0x10, 2, 8)>,
+				<RX_PSEL(0x10, 2, 9)>,
+				<RX_PSEL(0x10, 2, 10)>;
+		};
+	};
+};
+
+&dmac {
+	status = "okay";
+};
+
+&spi2 {
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&ioport5 7 GPIO_ACTIVE_LOW>;
+	dmas = <&dmac 0>, <&dmac 1>;
+	dma-names = "rx", "tx";
+	status = "okay";
+};
+
+&spi1 {
+	pinctrl-0 = <&spi1_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&ioport2 11 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	xpt2046: xpt2046@0 {
+		/* Zephyr's driver, reading the position while pressed (modules/xpt2046) */
+		compatible = "xptek,xpt2046-polling";
+		reg = <0>;
+		/* The XPT2046 clocks at most 2.5 MHz */
+		spi-max-frequency = <1000000>;
+		int-gpios = <&ioport8 2 GPIO_ACTIVE_LOW>;
+		/*
+		 * In the panel's native 240x320 portrait frame: the LVGL glue rotates touch points
+		 * by the display's rotation, but doesn't know about its h-mirror.
+		 */
+		touchscreen-size-x = <240>;
+		touchscreen-size-y = <320>;
+		screen-width = <240>;
+		screen-height = <320>;
+		inverted-y;
+		/* Raw ADC readings at the panel's edges, measured on this module */
+		min-x = <600>;
+		min-y = <330>;
+		max-x = <3600>;
+		max-y = <3730>;
+		/* Samples at light pressure, as a finger lands or lifts, are off by tens of pixels */
+		z-threshold = <1000>;
+		reads = <4>;
+	};
+};
+
+/* The SPI error interrupt */
+&group_irq_al1 {
+	status = "okay";
+};
+
+&ioport2 {
+	status = "okay";
+};
+
+&ioport5 {
+	status = "okay";
+};
+
+&ioport8 {
+	status = "okay";
+};
+
+&port_irq2 {
+	status = "okay";
+};

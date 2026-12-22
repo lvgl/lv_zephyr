@@ -1,0 +1,61 @@
+# Copyright (c) 2026 Renesas Electronics Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Renesas RX DMA controller (DMACAa)
+
+  Example node of the RX74N:
+
+    dmac: dma-controller@87007000 {
+        compatible = "renesas,rx-dmac";
+        reg = <0x87007000 0x200>, <0x87007800 0x20>, <0x87006400 0x20>;
+        reg-names = "channels", "common", "dmrsr";
+        interrupts = <120 15>, <121 15>, <122 15>, <123 15>, <124 15>;
+        interrupt-names = "ch0", "ch1", "ch2", "ch3", "ch4_7";
+        clocks = <&iclk MSTPA 22>;
+        dma-channels = <8>;
+        #dma-cells = <1>;
+    };
+
+  A client selects a channel with its dmas property, e.g. dmas = <&dmac 0>,
+  and passes the interrupt vector of the request that starts the transfers
+  as dma_slot of its DMA configuration. Starting a channel enables that
+  interrupt, which the controller needs to see the request; its priority and
+  the assignment of a software configurable interrupt source to the vector
+  stay with the client. The DMAC's interrupts must have a higher priority than
+  the triggers: a trigger request between a channel's last transfer and its
+  end interrupt would otherwise reach the CPU (see dma_rx_dmac_start()).
+
+compatible: "renesas,rx-dmac"
+
+include: [dma-controller.yaml, base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
+    description: |
+      "channels": the channel registers; "common": DMAST, DMIST and DMCTL;
+      "dmrsr": the DMRSRm request select registers of the interrupt controller.
+
+  interrupts:
+    required: true
+
+  interrupt-names:
+    required: true
+    description: |
+      "ch0" to "ch3", and "ch4_7" for the interrupt channels 4 to 7 share.
+
+  clocks:
+    required: true
+
+  dma-channels:
+    required: true
+
+  "#dma-cells":
+    const: 1
+
+dma-cells:
+  - channel

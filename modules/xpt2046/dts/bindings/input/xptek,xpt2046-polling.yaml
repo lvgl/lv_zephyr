@@ -1,0 +1,20 @@
+# Copyright (c) 2026 LVGL
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  XPT2046 resistive touch controller, read periodically while pressed
+
+  The properties of Zephyr's xptek,xpt2046, plus the sampling period.
+
+compatible: "xptek,xpt2046-polling"
+
+include: xptek,xpt2046.yaml
+
+properties:
+  poll-period-ms:
+    type: int
+    default: 10
+    min: 1
+    max: 65535
+    description: |
+      Interval between position readings while the panel is pressed.

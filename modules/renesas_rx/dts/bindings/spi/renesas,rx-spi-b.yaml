@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Renesas Electronics Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Renesas RX SPI_B controller
+
+  The data moves by DMA in controller mode when the node has two DMA channels,
+  named "rx" and "tx". They are triggered by the spri and spti interrupts:
+
+    &spi0 {
+        dmas = <&dmac 0>, <&dmac 1>;
+        dma-names = "rx", "tx";
+    };
+
+compatible: "renesas,rx-spi-b"
+
+include: [spi-controller.yaml, pinctrl-device.yaml]
+
+properties:
+  channel:
+    type: int
+    required: true
+
+  reg:
+    required: true
+
+  clocks:
+    required: true
+
+  clock-names:
+    required: true
+
+  pinctrl-0:
+    required: true
+
+  pinctrl-names:
+    required: true

@@ -30,6 +30,8 @@ jobs:
           - board: mimxrt1170_evk@B/mimxrt1176/cm7
           - board: m5stack_core2/esp32/procpu
             blobs: hal_espressif
+          - board: ek_rx74n
+          - board: ek_rx74m
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,7 +44,6 @@ jobs:
       - name: Fetch binary blobs
         if: matrix.blobs
         run: |
-          PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install "esptool>=5.0.2"
           if [ "${{ matrix.blobs }}" = "hal_espressif" ]; then
             PIP_BREAK_SYSTEM_PACKAGES=1 pip3 install "esptool>=5.0.2"
           fi

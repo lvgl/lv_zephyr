@@ -83,6 +83,8 @@ clicks act as touch input, and the Zephyr shell is available in the terminal.
 | [EK-RA8D1](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8d1-evaluation-kit-ra8d1-mcu-group) | `west build -p -b ek_ra8d1` |
 | [EK-RA6M3](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra6m3-evaluation-kit-ra6m3-mcu-group) | `west blobs fetch hal_renesas`, then `west build -p -b ek_ra6m3` |
 | [EK-RA8D2](https://www.renesas.com/en/products/microcontrollers-microprocessors/ra-cortex-m-mcus/ek-ra8d2-evaluation-kit-ra8d2-mcu-group) | `west build -p -b ek_ra8d2/r7ka8d2kflcac/cm85` |
+| [EK-RX74N](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74n) with a SparkFun COM-28379 display ([setup](docs/ek_rx74n.md)) | `west build -p -b ek_rx74n` |
+| [EK-RX74M](https://www.renesas.com/en/design-resources/boards-kits/ek-rx74m) with a SparkFun COM-28379 display ([setup](docs/ek_rx74m.md)) | `west build -p -b ek_rx74m` |
 | [STM32U5G9J-DK2](https://www.st.com/en/evaluation-tools/stm32u5g9j-dk2.html) | `west build -p -b stm32u5g9j_dk2` |
 | [FRDM-MCXN947](https://www.nxp.com/design/design-center/development-boards-and-designs/FRDM-MCXN947) | `west build -p -b frdm_mcxn947/mcxn947/cpu0` |
 | [MIMXRT1170-EVK](https://www.nxp.com/design/design-center/development-boards-and-designs/MIMXRT1170-EVK) | `west build -p -b mimxrt1170_evk@B/mimxrt1176/cm7` |
@@ -105,6 +107,35 @@ To add another board, add its HAL module to the `name-allowlist` in
 board-specific settings in `boards/<board>.conf` (Kconfig), `boards/<board>.overlay`
 (devicetree) and `boards/<board>.cmake` (CMake variables, such as the default
 `SHIELD`).
+
+## Run LVGL's benchmark
+
+To measure how fast LVGL renders on a board, build it with
+[`configs/benchmark.conf`](configs/benchmark.conf), on any board, the simulator
+included:
+
+```sh
+west build -p -b <board> -- -DEXTRA_CONF_FILE=configs/benchmark.conf
+west flash
+```
+
+On the simulator, run it with `west build -t run` instead of `west flash`.
+`main()` then starts LVGL's benchmark demo instead of the widgets demo, and
+LVGL's log is on for the results. The benchmark runs its scenes one after
+another, about a minute in all, then shows a summary on the display and prints
+it to the console:
+
+```
+Benchmark Summary (9.6.0 )
+Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
+Empty screen, 27%, 18, 49, 11, 38
+...
+All scenes avg.,42%, 24, 32, 22, 10
+```
+
+The times are averages per frame, in ms: the time is the rendering plus the
+part of the flush LVGL waits for. An exported UI in `ui/` takes precedence over
+the benchmark, as over the widgets demo.
 
 ## Make it your own
 

@@ -17,9 +17,18 @@ unset(_board_norm)
 #   3. boards/<board>.overlay                      — auto-discovered by Zephyr, applied after shield overlays
 list(APPEND BOARD_EXTENSION_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/boards/pre-shield-overlays)
 
+# Shields of this repo, in boards/shields/ (e.g. the SparkFun COM-28379 display for the EK-RX74N).
+list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
 # LVGL options, written by the LVGL Editor. Zephyr merges it after prj.conf and
 # boards/<board>.conf, and before any -DEXTRA_CONF_FILE given on the command line.
 list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/ui.conf)
+
+# Drivers that Zephyr v4.5.0 lacks (Renesas RX: DMAC, SPI_B, GPIO pin interrupts), as a module of
+# this repo. Each one stays out of the build unless the devicetree enables its hardware.
+list(APPEND ZEPHYR_EXTRA_MODULES ${CMAKE_CURRENT_SOURCE_DIR}/modules/renesas_rx)
+# Zephyr's XPT2046 touch driver, reading the position while pressed (modules/xpt2046/README.md).
+list(APPEND ZEPHYR_EXTRA_MODULES ${CMAKE_CURRENT_SOURCE_DIR}/modules/xpt2046)
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(lvgl_application)
@@ -56,6 +65,10 @@ else()
       ${LVGL_DIR}/demos/widgets/lv_demo_widgets_profile.c
       ${LVGL_DIR}/demos/widgets/lv_demo_widgets_shop.c
   )
+  if(CONFIG_LV_USE_DEMO_BENCHMARK)
+    file(GLOB benchmark_sources ${LVGL_DIR}/demos/benchmark/*.c ${LVGL_DIR}/demos/benchmark/assets/*.c)
+    target_sources(app PRIVATE ${benchmark_sources})
+  endif()
 endif()
 
 # lv_fs_posix.c uses DT_DIR (a GNU/BSD extension). Zephyr sets

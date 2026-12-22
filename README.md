@@ -128,9 +128,9 @@ it to the console:
 ```
 Benchmark Summary (9.6.0 )
 Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
-Empty screen, 41%, 25, 34, 11, 23
+Empty screen, 27%, 18, 49, 11, 38
 ...
-All scenes avg.,48%, 25, 27, 22, 5
+All scenes avg.,42%, 24, 32, 22, 10
 ```
 
 The times are averages per frame, in ms: the time is the rendering plus the

@@ -66,9 +66,10 @@ They're in [modules/renesas_rx](../modules/renesas_rx/README.md), which the app'
 every board. [boards/pre-shield-overlays/ek_rx74n.overlay](../boards/pre-shield-overlays/ek_rx74n.overlay)
 adds their devicetree nodes, and the shield enables the ones the display and the touch use:
 
-- **`spi2`** (RSPIA2) runs Renesas's SPI_B driver at 37.5 MHz (150 MHz / 4), well above the ILI9341's rated
-  10 MHz, but clean on this module and wiring. DMA channels 0 and 1 move the data, instead of an interrupt
-  for every byte.
+- **`spi2`** (RSPIA2) runs Renesas's SPI_B driver at 25 MHz (150 MHz / 6), well above the ILI9341's rated
+  10 MHz, but clean on this module and jumper wiring. The next step, 37.5 MHz, works on this board but not
+  on the [EK-RX74M](ek_rx74m.md): there SCK gets extra clock edges, probably reflections on the wiring, and
+  the transfers stall. DMA channels 0 and 1 move the data, instead of an interrupt for every byte.
 - **The ILI9341** sits behind Zephyr's MIPI DBI driver on `spi2`, with the chip select, D/C and reset on
   GPIOs.
 - **Rotation 270 with h-mirror** turns the portrait panel to landscape. Rotation 90 alone shows a mirrored
@@ -85,7 +86,7 @@ adds their devicetree nodes, and the shield enables the ones the display and the
   events would be dropped, releases too.
 
 LVGL renders into a buffer a tenth of the screen in size (15 KB), and sends each part to the display when
-it's drawn. A full frame is 150 KB (320 x 240 x 2 bytes), about 33 ms on the SPI, longer than it takes to
+it's drawn. A full frame is 150 KB (320 x 240 x 2 bytes), about 50 ms on the SPI, longer than it takes to
 render. So the shield's `boards/ek_rx74n.conf` gives LVGL two buffers and a flush thread
 (`CONFIG_LV_Z_DOUBLE_VDB`, `CONFIG_LV_Z_FLUSH_THREAD`): it renders into one while the DMA sends the other.
 
@@ -101,32 +102,32 @@ Built with `configs/benchmark.conf`, as in the [README](../README.md#run-lvgls-b
 west build -p -b ek_rx74n -- -DEXTRA_CONF_FILE=configs/benchmark.conf
 ```
 
-The summary on the EK-RX74N with the COM-28379:
+The summary with the COM-28379, measured on the EK-RX74M, which runs the same firmware:
 
 ```
 Benchmark Summary (9.6.0 )
 Name, Avg. CPU, Avg. FPS, Avg. time, render time, flush time
-Empty screen, 41%, 25, 34, 11, 23
-Moving wallpaper, 64%, 26, 36, 20, 16
-Single rectangle, 7%, 28, 0, 0, 0
-Multiple rectangles, 35%, 29, 17, 7, 10
-Multiple RGB images, 14%, 28, 5, 3, 2
-Multiple ARGB images, 17%, 28, 6, 4, 2
-Rotated ARGB images, 64%, 29, 21, 21, 0
-Multiple labels, 34%, 29, 8, 7, 1
-Screen sized text, 99%, 7, 129, 127, 2
+Empty screen, 27%, 18, 49, 11, 38
+Moving wallpaper, 45%, 18, 51, 20, 31
+Single rectangle, 7%, 28, 1, 1, 0
+Multiple rectangles, 31%, 28, 23, 6, 17
+Multiple RGB images, 14%, 29, 7, 3, 4
+Multiple ARGB images, 17%, 29, 7, 4, 3
+Rotated ARGB images, 63%, 29, 21, 21, 0
+Multiple labels, 35%, 29, 11, 9, 2
+Screen sized text, 100%, 7, 131, 129, 2
 Multiple arcs, 9%, 28, 1, 1, 0
-Containers, 32%, 28, 16, 12, 4
-Containers with overlay, 87%, 23, 39, 32, 7
-Containers with opa, 39%, 29, 21, 18, 3
-Containers with opa_layer, 56%, 28, 29, 28, 1
-Containers with scrolling, 86%, 23, 40, 33, 7
-Widgets demo, 94%, 23, 39, 36, 3
-All scenes avg.,48%, 25, 27, 22, 5
+Containers, 30%, 28, 22, 13, 9
+Containers with overlay, 64%, 19, 49, 31, 18
+Containers with opa, 38%, 28, 23, 17, 6
+Containers with opa_layer, 53%, 28, 31, 28, 3
+Containers with scrolling, 68%, 18, 52, 33, 19
+Widgets demo, 84%, 20, 44, 36, 8
+All scenes avg.,42%, 24, 32, 22, 10
 ```
 
 Most scenes reach about 28 FPS, near LVGL's refresh period of 33 ms. The scenes that redraw the whole screen
-are limited by the SPI: a full frame takes about 33 ms to send.
+are limited by the SPI, at about 18 FPS: a full frame takes about 50 ms to send.
 
 ### Tearing
 

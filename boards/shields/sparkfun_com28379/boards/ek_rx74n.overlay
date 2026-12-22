@@ -36,10 +36,12 @@
 
 &ili9341 {
 	/*
-	 * PCLKA 150 MHz / 2 / (SPBR + 1) gives 37.5 MHz, well above the ILI9341's rated 10 MHz,
-	 * but clean on this module and wiring; the next steps, 42.86 MHz and up, leave it blank.
+	 * PCLKA 150 MHz / 2 / (SPBR + 1) gives 25 MHz with SPBR 2, well above the ILI9341's rated
+	 * 10 MHz, but clean on this module and jumper wiring. The next step, 37.5 MHz, works on the
+	 * EK-RX74N but not on the EK-RX74M: there SCK gets extra clock edges, probably reflections
+	 * on the wiring, and the transfers stall.
 	 */
-	mipi-max-frequency = <40000000>;
+	mipi-max-frequency = <25000000>;
 };
 
 &pinctrl {

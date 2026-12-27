@@ -1,0 +1,51 @@
+<!-- One setting: an icon, two lines of text, and a switch that turns `subject` to 0 or 1. -->
+<component>
+	<previews>
+		<preview name="default" width="400" height="100" />
+	</previews>
+
+	<api>
+		<prop name="icon" type="image" default="icon_bell" />
+		<prop name="title" type="string" default="Title" />
+		<prop name="note" type="string" default="A short note" />
+		<prop name="subject" type="subject" />
+	</api>
+
+	<styles>
+		<!-- The indicator fades in while the knob moves -->
+		<style name="style_switch" anim_duration="250" />
+		<style name="style_switch_off" bg_color="{color_accent}" bg_opa="0%" radius="100">
+			<transition props="bg_opa" duration="250" />
+		</style>
+		<style name="style_switch_knob" bg_color="0xffffff" bg_opa="100%" radius="100" pad_all="-3" />
+	</styles>
+
+	<animations>
+		<!-- Slide in from the right. The settings screen plays it for each row. -->
+		<timeline name="show">
+			<animation target="self" prop="translate_x" start="60" end="0" duration="400" easing="ease_out" />
+			<animation target="self" prop="opa" start="0" end="255" duration="400" />
+		</timeline>
+	</animations>
+
+	<view extends="card" width="100%" flex_flow="row" style_flex_cross_place="center">
+		<lv_image src="{icon}">
+			<style name="style_icon" />
+		</lv_image>
+
+		<box flex_flow="column" flex_grow="1">
+			<lv_label text="{title}" />
+			<lv_label text="{note}">
+				<style name="style_note" />
+			</lv_label>
+		</box>
+
+		<lv_switch name="toggle" width="{switch_width}" height="{switch_height}" bind_checked="{subject}">
+			<style name="style_track" />
+			<style name="style_switch" />
+			<style name="style_switch_off" selector="indicator" />
+			<style name="style_accent" selector="indicator|checked" />
+			<style name="style_switch_knob" selector="knob" />
+		</lv_switch>
+	</view>
+</component>

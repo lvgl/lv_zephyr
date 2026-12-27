@@ -1,0 +1,30 @@
+<!-- The top row of a screen. Its children, for example a button, go to the right side. -->
+<component>
+	<previews>
+		<preview name="default" width="320" height="80" />
+	</previews>
+
+	<api>
+		<prop name="title" type="string" default="Title" />
+		<prop name="note" type="string" default="A short note" />
+	</api>
+
+	<!-- Pressed buttons grow. Let them draw 8 px outside, so they are not clipped. -->
+	<view
+		extends="box"
+		width="100%"
+		flex_flow="row"
+		style_flex_cross_place="center"
+		ext_draw_size="8"
+		overflow_visible="true"
+	>
+		<box flex_flow="column" flex_grow="1">
+			<lv_label text="{title}">
+				<style name="style_title" />
+			</lv_label>
+			<lv_label text="{note}">
+				<style name="style_note" />
+			</lv_label>
+		</box>
+	</view>
+</component>

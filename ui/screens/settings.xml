@@ -1,0 +1,29 @@
+<!-- The second screen: a list of switches -->
+<screen>
+	<animations>
+		<!-- The rows slide in one after the other, when the move from the home screen is finished -->
+		<timeline name="show">
+			<include_timeline target="dark_mode_row" timeline="show" delay="300" />
+			<include_timeline target="notifications_row" timeline="show" delay="400" />
+			<include_timeline target="auto_light_row" timeline="show" delay="500" />
+		</timeline>
+	</animations>
+
+	<!-- The checked state means dark mode. A change of state plays the transitions. -->
+	<view flex_flow="column" scrollable="false" checked="{dark_mode == 1}">
+		<style name="style_screen" />
+		<style name="style_screen_dark" selector="checked" />
+
+		<play_timeline_event timeline="show" target="self" trigger="screen_load_start" />
+
+		<header title="Settings" note="Tap a switch to change it">
+			<icon_button name="close_settings" icon="icon_close">
+				<screen_create_event screen="home" anim_type="move_right" duration="300" />
+			</icon_button>
+		</header>
+
+		<setting_row name="dark_mode_row" icon="icon_moon" title="Dark mode" note="Easier on the eyes" subject="dark_mode" />
+		<setting_row name="notifications_row" icon="icon_bell" title="Notifications" note="Tell me when it is warm" subject="notifications" />
+		<setting_row name="auto_light_row" icon="icon_sun" title="Auto light" note="Follow the daylight" subject="auto_light" />
+	</view>
+</screen>

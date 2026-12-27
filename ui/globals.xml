@@ -1,0 +1,489 @@
+<!-- Everything the screens and components share: sizes, colors, fonts, images, data, styles.
+
+     All differences between the targets are in this file. There are two of them:
+     - Size:   small and square are compact, medium and large_portrait are medium,
+               large_landscape is large
+     - Layout: see `style_body` at the end -->
+<globals>
+	<!-- Compact sizes -->
+	<consts if_target="small|square">
+		<int name="gap" value="8" />
+		<int name="radius" value="12" />
+		<int name="button_size" value="32" />
+		<int name="dial_size" value="150" />
+		<int name="line_width" value="8" />
+		<int name="slider_height" value="14" />
+		<int name="switch_width" value="48" />
+		<int name="switch_height" value="28" />
+	</consts>
+
+	<!-- Medium sizes -->
+	<consts if_target="medium|large_portrait">
+		<int name="gap" value="16" />
+		<int name="radius" value="20" />
+		<int name="button_size" value="56" />
+		<int name="dial_size" value="290" />
+		<int name="line_width" value="16" />
+		<int name="slider_height" value="22" />
+		<int name="switch_width" value="56" />
+		<int name="switch_height" value="32" />
+	</consts>
+
+	<!-- Large sizes -->
+	<consts if_target="large_landscape">
+		<int name="gap" value="24" />
+		<int name="radius" value="28" />
+		<int name="button_size" value="80" />
+		<int name="dial_size" value="380" />
+		<int name="line_width" value="22" />
+		<int name="slider_height" value="32" />
+		<int name="switch_width" value="88" />
+		<int name="switch_height" value="48" />
+	</consts>
+
+	<consts>
+		<color name="color_accent" value="0x5B6CF0" />
+		<color name="color_heat" value="0xFF7A45" />
+		<color name="color_sun" value="0xFFB938" />
+		<color name="color_track" value="0x8A94A6" />
+
+		<color name="color_light_bg" value="0xEEF1F7" />
+		<color name="color_light_card" value="0xFFFFFF" />
+		<color name="color_light_text" value="0x1B2030" />
+
+		<color name="color_dark_bg" value="0x11141C" />
+		<color name="color_dark_card" value="0x1D2230" />
+		<color name="color_dark_text" value="0xE8EBF3" />
+	</consts>
+
+	<!-- The data of the UI. The application can read and write these from C, for example:
+	     lv_subject_set_int(room_temp, 21); -->
+	<subjects>
+		<int
+			name="room_temp"
+			value="20"
+			help="Measured temperature, set by the application"
+		/>
+		<int name="target_temp" value="23" min_value="16" max_value="30" />
+		<int name="light_level" value="60" min_value="0" max_value="100" />
+		<int name="dark_mode" value="0" min_value="0" max_value="1" />
+		<int name="notifications" value="1" min_value="0" max_value="1" />
+		<int name="auto_light" value="0" min_value="0" max_value="1" />
+	</subjects>
+
+	<!-- <convert> makes a PNG from the SVG, <data> compiles the PNG into the firmware.
+	     The icons are black. `style_icon` gives them their color. The SVGs are 480 px large,
+	     because <convert> makes a sharp image only when it makes the SVG smaller. -->
+	<images>
+		<convert
+			src="images/svg/settings.svg"
+			dest="images/png/settings_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/close.svg"
+			dest="images/png/close_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/plus.svg"
+			dest="images/png/plus_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/minus.svg"
+			dest="images/png/minus_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/sun.svg"
+			dest="images/png/sun_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/moon.svg"
+			dest="images/png/moon_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/bell.svg"
+			dest="images/png/bell_24.png"
+			width="24"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/weather.svg"
+			dest="images/png/weather_48.png"
+			width="48"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/weather.svg"
+			dest="images/png/weather_96.png"
+			width="96"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/weather.svg"
+			dest="images/png/weather_160.png"
+			width="160"
+			color_format="argb8888"
+		/>
+
+		<convert
+			src="images/svg/settings.svg"
+			dest="images/png/settings_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/close.svg"
+			dest="images/png/close_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/plus.svg"
+			dest="images/png/plus_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/minus.svg"
+			dest="images/png/minus_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/sun.svg"
+			dest="images/png/sun_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/moon.svg"
+			dest="images/png/moon_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/bell.svg"
+			dest="images/png/bell_40.png"
+			width="40"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/sun.svg"
+			dest="images/png/sun_14.png"
+			width="14"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/sun.svg"
+			dest="images/png/sun_20.png"
+			width="20"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/sun.svg"
+			dest="images/png/sun_28.png"
+			width="28"
+			color_format="argb8888"
+		/>
+		<convert
+			src="images/svg/stripes.svg"
+			dest="images/png/stripes.png"
+			width="16"
+			color_format="argb8888"
+		/>
+	</images>
+
+	<!-- A pattern that is repeated, so one size is enough -->
+	<images>
+		<data
+			name="image_stripes"
+			src_path="images/png/stripes.png"
+			color_format="argb8888"
+		/>
+	</images>
+
+	<!-- The same image names in different sizes -->
+	<images if_target="small|square|medium|large_portrait">
+		<data
+			name="icon_settings"
+			src_path="images/png/settings_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_close"
+			src_path="images/png/close_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_plus"
+			src_path="images/png/plus_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_minus"
+			src_path="images/png/minus_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_sun"
+			src_path="images/png/sun_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_moon"
+			src_path="images/png/moon_24.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_bell"
+			src_path="images/png/bell_24.png"
+			color_format="argb8888"
+		/>
+	</images>
+	<images if_target="large_landscape">
+		<data
+			name="icon_settings"
+			src_path="images/png/settings_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_close"
+			src_path="images/png/close_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_plus"
+			src_path="images/png/plus_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_minus"
+			src_path="images/png/minus_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_sun"
+			src_path="images/png/sun_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_moon"
+			src_path="images/png/moon_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_bell"
+			src_path="images/png/bell_40.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="icon_sun_knob"
+			src_path="images/png/sun_28.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="image_weather"
+			src_path="images/png/weather_160.png"
+			color_format="argb8888"
+		/>
+	</images>
+	<images if_target="small|square">
+		<data
+			name="icon_sun_knob"
+			src_path="images/png/sun_14.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="image_weather"
+			src_path="images/png/weather_48.png"
+			color_format="argb8888"
+		/>
+	</images>
+	<images if_target="medium|large_portrait">
+		<data
+			name="icon_sun_knob"
+			src_path="images/png/sun_20.png"
+			color_format="argb8888"
+		/>
+		<data
+			name="image_weather"
+			src_path="images/png/weather_96.png"
+			color_format="argb8888"
+		/>
+	</images>
+
+	<!-- The same font names in different sizes. `font_number` has only digits and °, to save flash -->
+	<fonts if_target="small|square">
+		<bin
+			name="font_small"
+			src_path="fonts/Montserrat-Regular.ttf"
+			size="12"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_body"
+			src_path="fonts/Montserrat-SemiBold.ttf"
+			size="14"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_title"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="18"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_number"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="36"
+			bpp="4"
+			range="0x30-0x39"
+			symbols="°"
+			as_file="false"
+		/>
+	</fonts>
+	<fonts if_target="medium|large_portrait">
+		<bin
+			name="font_small"
+			src_path="fonts/Montserrat-Regular.ttf"
+			size="16"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_body"
+			src_path="fonts/Montserrat-SemiBold.ttf"
+			size="20"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_title"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="28"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_number"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="72"
+			bpp="4"
+			range="0x30-0x39"
+			symbols="°"
+			as_file="false"
+		/>
+	</fonts>
+	<fonts if_target="large_landscape">
+		<bin
+			name="font_small"
+			src_path="fonts/Montserrat-Regular.ttf"
+			size="22"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_body"
+			src_path="fonts/Montserrat-SemiBold.ttf"
+			size="28"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_title"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="40"
+			bpp="4"
+			symbols="°"
+			as_file="false"
+		/>
+		<bin
+			name="font_number"
+			src_path="fonts/Montserrat-Bold.ttf"
+			size="104"
+			bpp="4"
+			range="0x30-0x39"
+			symbols="°"
+			as_file="false"
+		/>
+	</fonts>
+
+	<styles>
+		<!-- The labels inherit the text color and font from the screen -->
+		<style
+			name="style_screen"
+			bg_color="{color_light_bg}"
+			text_color="{color_light_text}"
+			text_font="font_body"
+			pad_all="{gap}"
+			pad_gap="{gap}"
+		>
+			<!-- Fade between the light and dark mode -->
+			<transition props="bg_color text_color" duration="400" />
+		</style>
+		<style
+			name="style_screen_dark"
+			bg_color="{color_dark_bg}"
+			text_color="{color_dark_text}"
+		/>
+
+		<style name="style_title" text_font="font_title" />
+		<style name="style_note" text_font="font_small" text_opa="65%" />
+		<style
+			name="style_icon"
+			image_recolor="{color_accent}"
+			image_recolor_opa="100%"
+		/>
+
+		<!-- For the sliders and switches -->
+		<style
+			name="style_track"
+			bg_color="{color_track}"
+			bg_opa="30%"
+			radius="100"
+		/>
+		<style
+			name="style_accent"
+			bg_color="{color_accent}"
+			bg_opa="100%"
+			radius="100"
+		/>
+
+		<!-- Pressed buttons and knobs are 2 px larger on each side -->
+		<style name="style_grow" transform_width="2" transform_height="2" />
+	</styles>
+
+	<!-- The layout of the home screen. Wide displays: the dial is on the left, the cards are
+	     under each other on the right. -->
+	<styles if_target="small|medium|large_landscape">
+		<style name="style_body" flex_flow="row" pad_gap="{gap}" />
+		<style name="style_side" flex_flow="column" pad_gap="{gap}" />
+	</styles>
+	<!-- Tall displays: the dial is on the top, the cards are next to each other below it -->
+	<styles if_target="square|large_portrait">
+		<style name="style_body" flex_flow="column" pad_gap="{gap}" />
+		<style name="style_side" flex_flow="row" pad_gap="{gap}" />
+	</styles>
+</globals>

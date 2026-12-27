@@ -1,0 +1,45 @@
+<!-- A round button with an icon. Add an event as its child to make it do something. -->
+<component>
+	<previews>
+		<preview name="default" width="100" height="100" />
+	</previews>
+
+	<api>
+		<prop name="icon" type="image" default="icon_plus" />
+	</api>
+
+	<styles>
+		<style
+			name="style_button"
+			bg_color="{color_accent}"
+			bg_opa="15%"
+			radius="100"
+			shadow_width="0"
+		>
+			<!-- Fade and grow to the pressed look and back -->
+			<transition
+				props="bg_opa transform_width transform_height"
+				duration="500"
+				delay="200"
+				easing="ease_out"
+			/>
+		</style>
+		<style name="style_button_pressed" bg_opa="50%">
+			<transition
+				props="bg_opa transform_width transform_height"
+				duration="200"
+				easing="ease_out"
+			/>
+		</style>
+	</styles>
+
+	<view extends="lv_button" width="{button_size}" height="{button_size}">
+		<style name="style_button" />
+		<style name="style_button_pressed" selector="pressed" />
+		<style name="style_grow" selector="pressed" />
+
+		<lv_image src="{icon}" align="center">
+			<style name="style_icon" />
+		</lv_image>
+	</view>
+</component>

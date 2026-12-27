@@ -4,11 +4,41 @@
 mainmenu "LVGL Zephyr starter application"
 
 config APP_SELF_TEST
-	bool "Check the widgets demo at start-up, then exit"
+	bool "Check the example UI at start-up, then exit"
 	help
 		Used by CI on native_sim. See tests/self_test.c.
 
 menu "UI"
+# Keep the options in sync with the targets in ui/project.xml and CMakeLists.txt
+choice UI_TARGET
+	prompt "UI target"
+	default UI_TARGET_AUTO
+	help
+		The display size the UI is built for.
+
+config UI_TARGET_AUTO
+	bool "Automatic"
+	help
+		Compile in all targets. ui/ui.c picks one from the display size
+		when the UI starts.
+
+config UI_TARGET_SMALL
+	bool "Small (320x240)"
+
+config UI_TARGET_SQUARE
+	bool "Square (400x400)"
+
+config UI_TARGET_MEDIUM
+	bool "Medium (800x480)"
+
+config UI_TARGET_LARGE_PORTRAIT
+	bool "Large portrait (480x720)"
+
+config UI_TARGET_LARGE_LANDSCAPE
+	bool "Large landscape (1280x720)"
+
+endchoice
+
 config UI_HOR_RES
 	int "Horizontal resolution of the UI"
 	default 800

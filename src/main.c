@@ -41,12 +41,15 @@ int main(void)
 #if HAS_UI
 	/* Initialize the UI exported from the LVGL Pro Editor.
 	 * "A:" is the path of the file-based assets (images, fonts), if any.
+	 *
+	 * The UI has a target for each display size. By default ui_init() picks
+	 * one from the size of the display. To compile in only one, choose it in
+	 * Kconfig (CONFIG_UI_TARGET_...). CMakeLists.txt passes it to the UI.
 	 */
 	ui_init("A:");
 
-	/* Load one of your screens, e.g.:
-	 *     lv_screen_load(screen_1_create());
-	 */
+	/* ui/screens/home.xml. Load your own screen here. */
+	lv_screen_load(home_create());
 #else
 	/* No UI exported yet: run the widgets demo.
 	 * Export your UI from the LVGL Pro Editor into ui/ to see it here.

@@ -1,0 +1,50 @@
+<!-- The weather outside: an image and two labels. The values are fixed in this example. -->
+<component>
+	<previews>
+		<preview name="default" width="240" height="160" />
+	</previews>
+
+	<animations>
+		<!-- The image floats up and down -->
+		<timeline name="hover" repeat_count="infinite">
+			<animation
+				target="image"
+				prop="translate_y"
+				start="-3"
+				end="3"
+				duration="1500"
+				easing="ease_in_out"
+			/>
+			<animation
+				target="image"
+				prop="translate_y"
+				start="3"
+				end="-3"
+				duration="1500"
+				delay="1500"
+				easing="ease_in_out"
+				early_apply="false"
+			/>
+		</timeline>
+	</animations>
+
+	<view
+		extends="card"
+		flex_flow="row"
+		style_flex_main_place="center"
+		style_flex_cross_place="center"
+		style_flex_track_place="center"
+	>
+		<play_timeline_event timeline="hover" target="self" trigger="{true}" />
+
+		<lv_image name="image" src="image_weather" />
+		<box flex_flow="column">
+			<lv_label text="14°">
+				<style name="style_title" />
+			</lv_label>
+			<lv_label text="Cloudy">
+				<style name="style_note" />
+			</lv_label>
+		</box>
+	</view>
+</component>

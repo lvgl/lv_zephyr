@@ -3,7 +3,11 @@
 [![CI](https://github.com/lvgl/lv_zephyr/actions/workflows/ci.yml/badge.svg)](https://github.com/lvgl/lv_zephyr/actions/workflows/ci.yml)
 
 Get an [LVGL](https://lvgl.io/) application running on [Zephyr RTOS](https://zephyrproject.org/)
-in minutes — on your PC (no hardware needed) or on a supported development board.
+in minutes on your PC (no hardware needed) or on a supported development board.
+
+Clone this repository, or create a new Zephyr project with [LVGL Pro](https://lvgl.io/pro).
+Then start building your UI right away, either manually or
+[with AI](https://lvgl.io/docs/pro/ai).
 
 This repository is a self-contained Zephyr
 [workspace application](https://docs.zephyrproject.org/latest/develop/application/index.html#zephyr-workspace-application):
@@ -53,7 +57,7 @@ lv_zephyr/            # your clone — the whole workspace lives in here
 ├── configs/          # the LVGL options the Editor turns into ui.conf
 ├── boards/           # per-board defaults (.cmake), Kconfig (.conf) and DTS overlays (.overlay)
 ├── src/main.c        # application entry point
-├── ui/               # your UI, e.g. exported from the LVGL Pro Editor
+├── ui/               # your UI: an LVGL Pro project and the C code generated from it
 ├── manifest/west.yml # west manifest: pins Zephyr and the modules to fetch
 └── deps/             # auto-downloaded by west — git-ignored, don't edit
     ├── zephyr/       # Zephyr RTOS
@@ -73,7 +77,7 @@ lv_zephyr/            # your clone — the whole workspace lives in here
 west build -b native_sim/native/64 -t run
 ```
 
-A window opens showing the LVGL widgets demo:
+A window opens showing the example UI from [`ui/`](ui/), a room controller:
 clicks act as touch input, and the Zephyr shell is available in the terminal.
 
 ## Run on a development board
@@ -108,18 +112,44 @@ board-specific settings in `boards/<board>.conf` (Kconfig), `boards/<board>.over
 
 ## Make it your own
 
-Design your UI in the [LVGL Pro Editor](https://lvgl.io/pro) and export the C
-code into the `ui/` folder. When `ui/CMakeLists.txt` exists, the build links
-the UI and [src/main.c](src/main.c) calls `ui_init()`. To show a screen,
-uncomment the example call in `main.c` and use your screen's create function:
+The [`ui/`](ui/) folder is a small [LVGL Pro](https://lvgl.io/pro) project with two
+screens, written in LVML (LVGL's XML). It adapts to displays from
+320x240 to 1280x720. Start with [`ui/README.md`](ui/README.md), which explains the files.
+
+Edit the UI in the LVGL Pro Editor manually or ask an AI Agent to do it using the 
+[LVGL Pro CLI](https://lvgl.io/docs/pro/cli). The CLI checks the XML files and generates the
+C code:
+
+```sh
+npx @lvgl/lvglpro validate ui
+npx @lvgl/lvglpro login         # once, `generate` needs it
+npx @lvgl/lvglpro generate ui
+```
+
+Building the project links the generated C code too, and [src/main.c](src/main.c) calls `ui_init()` and
+loads the screen. To show another screen, use its create function in `main.c`:
 
 ```c
 lv_screen_load(your_screen_create());
 ```
-
-Until `ui/CMakeLists.txt` exists, `main.c` runs the LVGL widgets demo. The display,
-input devices and LVGL itself are initialized automatically by Zephyr from the
+The display, input devices and LVGL itself are initialized automatically by Zephyr from the
 devicetree before `main()` runs.
+
+### Choose the display size
+
+The example UI has a target for each display size: `small`, `square`, `medium`,
+`large_portrait` and `large_landscape`. By default all of them are compiled in, and the UI
+picks one from the size of the display when it starts.
+
+Your board has only one display, so you can save flash by compiling in only one target.
+Choose it with `west build -t menuconfig`, under "UI", or in `boards/<board>.conf`:
+
+```
+CONFIG_UI_TARGET_MEDIUM=y
+```
+
+The options are in [Kconfig](Kconfig), and [CMakeLists.txt](CMakeLists.txt) passes the
+chosen one to the UI. See [`ui/README.md`](ui/README.md#display-sizes) for the sizes.
 
 ## Configuration
 
@@ -192,7 +222,8 @@ are `modules__lvgl` (the static library that compiles LVGL's own sources) and
 option with an `#ifndef LV_X` guard, so a `-D` define supplied here is seen
 first and *wins* over the Kconfig value. Apply it to whichever target compiles
 the code that reads the macro. For example, to force the default theme to dark
-mode (read both by the LVGL library and by the widgets demo in `app`):
+mode (read both by the LVGL library and by the widgets demo in `app`). The example UI
+uses the simple theme, so this changes only the widgets demo:
 
 ```cmake
 # zephyr-with-custom-lvgl.cmake
@@ -236,9 +267,10 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) builds the
 application for the simulator and every supported board on each pull
 request, and runs a quick self test: the app is built for native_sim with
 [tests/self_test.conf](tests/self_test.conf) and run headless.
-[tests/self_test.c](tests/self_test.c) checks that the widgets demo's tabview
-fills the display, prints `PASS` or `FAIL`, and exits with 0 or 1. To run it
-locally:
+[tests/self_test.c](tests/self_test.c) checks that the example UI fits the
+display, that its slider updates its label, and that the settings screen opens, prints `PASS` or `FAIL`, and
+exits with 0 or 1.
+If you replace the example UI, update this test too. To run it locally:
 
 ```sh
 west build -p -b native_sim/native/64 -- -DEXTRA_CONF_FILE=tests/self_test.conf
@@ -246,5 +278,5 @@ SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./build/zephyr/zephyr.exe
 ```
 
 CI also builds with [tests/dark-theme.cmake](tests/dark-theme.cmake) as
-`CMAKE_PROJECT_INCLUDE`, runs with `LV_Z_EXPECT_DARK=1`, and checks that the
-screen is dark. This shows the custom-LVGL build hook works.
+`CMAKE_PROJECT_INCLUDE`, runs with `LV_Z_EXPECT_DARK=1`, and checks that
+LVGL's default theme is dark. This shows the custom-LVGL build hook works.

@@ -1,0 +1,75 @@
+<!-- Set the brightness of the light. The slider writes `light_level`, the label shows it. -->
+<component>
+	<previews>
+		<preview name="default" width="240" height="160" />
+	</previews>
+
+	<styles>
+		<!-- Fades from orange to yellow, with a striped image over it -->
+		<style
+			name="style_light"
+			bg_color="{color_heat}"
+			bg_opa="100%"
+			radius="100"
+			bg_grad_dir="hor"
+			bg_grad_color="{color_sun}"
+			bg_image_src="image_stripes"
+			bg_image_tiled="true"
+			bg_image_recolor="0xffffff"
+			bg_image_recolor_opa="100%"
+			bg_image_opa="25%"
+		/>
+		<!-- A white circle with a sun in it, a bit larger than the slider -->
+		<style
+			name="style_knob"
+			bg_color="0xffffff"
+			bg_opa="100%"
+			radius="100"
+			border_color="{color_sun}"
+			border_width="2"
+			pad_all="5"
+			bg_image_src="icon_sun_knob"
+			bg_image_recolor="{color_sun}"
+			bg_image_recolor_opa="100%"
+		>
+			<transition
+				props="transform_width transform_height"
+				duration="200"
+				easing="ease_out"
+			/>
+		</style>
+	</styles>
+
+	<!-- The larger padding keeps the knob on the card at 0% and 100% -->
+	<view
+		extends="card"
+		width="200"
+		style_pad_hor="{gap + slider_height / 2}"
+		flex_flow="column"
+		style_flex_main_place="space_evenly"
+	>
+		<box
+			width="100%"
+			flex_flow="row"
+			style_flex_cross_place="center"
+			style_pad_gap="4"
+		>
+			<lv_label text="Light" flex_grow="1" />
+			<lv_label name="light_label" text="{light_level . '%'}">
+				<style name="style_note" />
+			</lv_label>
+		</box>
+
+		<lv_slider
+			name="light_slider"
+			width="100%"
+			height="{slider_height}"
+			bind_value="light_level"
+		>
+			<style name="style_track" />
+			<style name="style_light" selector="indicator" />
+			<style name="style_knob" selector="knob" />
+			<style name="style_grow" selector="knob|pressed" />
+		</lv_slider>
+	</view>
+</component>

@@ -1,0 +1,13 @@
+<!-- The switch of a setting row writes its subject -->
+<test>
+	<view extends="settings" />
+
+	<steps>
+		<!-- Wait for the show animation -->
+		<wait ms="1100" />
+		<subject_set subject="dark_mode" value="0" />
+		<click_on name="toggle" />
+		<wait ms="50" />
+		<subject_compare subject="dark_mode" value="1" />
+	</steps>
+</test>

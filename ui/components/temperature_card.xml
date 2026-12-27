@@ -1,0 +1,111 @@
+<!-- Set the target temperature with a dial or with the - and + buttons. All of them use the
+     `target_temp` subject, so they are always in sync. -->
+<component>
+	<previews>
+		<preview name="default" width="400" height="400" />
+	</previews>
+
+	<styles>
+		<style
+			name="style_dial"
+			arc_color="{color_track}"
+			arc_opa="30%"
+			arc_width="{line_width}"
+			arc_rounded="true"
+		/>
+		<!-- LVGL can't fade `arc_color` smoothly, so fade an orange layer over the blue arc -->
+		<style
+			name="style_dial_value"
+			arc_color="{color_accent}"
+			arc_width="{line_width}"
+			arc_rounded="true"
+			recolor="{color_heat}"
+			recolor_opa="0%"
+		>
+			<transition props="recolor_opa" duration="400" />
+		</style>
+		<style name="style_dial_value_heat" recolor_opa="100%" />
+		<style
+			name="style_dial_knob"
+			bg_color="0xffffff"
+			bg_opa="100%"
+			radius="100"
+			border_color="{color_accent}"
+			border_width="3"
+			pad_all="3"
+		>
+			<transition props="border_color" duration="400" />
+		</style>
+		<style name="style_dial_knob_heat" border_color="{color_heat}" />
+		<style name="style_number" text_font="font_number" />
+	</styles>
+
+	<view
+		extends="card"
+		style_flex_main_place="center"
+		style_flex_cross_place="center"
+		style_flex_track_place="center"
+	>
+		<!-- The checked state means heating: it fades to orange. The buttons are on its edge, so let them draw outside too. -->
+		<lv_arc
+			name="temperature_arc"
+			width="{dial_size}"
+			height="{dial_size}"
+			min_value="16"
+			max_value="30"
+			bind_value="target_temp"
+			ext_draw_size="8"
+			overflow_visible="true"
+			checked="{target_temp GT room_temp}"
+		>
+			<style name="style_dial" />
+			<style name="style_dial_value" selector="indicator" />
+			<style name="style_dial_value_heat" selector="indicator|checked" />
+			<style name="style_dial_knob" selector="knob" />
+			<style name="style_dial_knob_heat" selector="knob|checked" />
+
+			<box
+				align="center"
+				width="100%"
+				flex_flow="column"
+				style_flex_cross_place="center"
+				style_flex_track_place="center"
+				style_pad_gap="4"
+			>
+				<lv_label
+					text="{target_temp GT room_temp ? 'Heating' : 'Idle'}"
+				>
+					<style name="style_note" />
+				</lv_label>
+				<lv_label name="target_label" text="{target_temp . '°'}">
+					<style name="style_number" />
+				</lv_label>
+				<lv_label text="{'Room ' . room_temp . '°'}">
+					<style name="style_note" />
+				</lv_label>
+			</box>
+
+			<!-- In the gap of the dial -->
+			<box
+				align="bottom_mid"
+				flex_flow="row"
+				style_pad_gap="{gap}"
+				ext_draw_size="8"
+				overflow_visible="true"
+			>
+				<icon_button name="minus" icon="icon_minus">
+					<set_subject_event
+						subject="target_temp"
+						value="{target_temp - 1}"
+					/>
+				</icon_button>
+				<icon_button name="plus" icon="icon_plus">
+					<set_subject_event
+						subject="target_temp"
+						value="{target_temp + 1}"
+					/>
+				</icon_button>
+			</box>
+		</lv_arc>
+	</view>
+</component>

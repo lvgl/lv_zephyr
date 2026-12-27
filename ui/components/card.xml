@@ -1,0 +1,19 @@
+<!-- A rounded panel. It follows the light and dark mode. -->
+<component>
+	<previews>
+		<preview name="default" width="240" height="160" />
+	</previews>
+
+	<styles>
+		<style name="style_card" bg_color="{color_light_card}" bg_opa="100%" radius="{radius}" pad_all="{gap}" pad_gap="{gap}">
+			<transition props="bg_color" duration="400" />
+		</style>
+		<style name="style_card_dark" bg_color="{color_dark_card}" />
+	</styles>
+
+	<!-- The checked state means dark mode, as on the screens -->
+	<view extends="box" checked="{dark_mode == 1}">
+		<style name="style_card" />
+		<style name="style_card_dark" selector="checked" />
+	</view>
+</component>

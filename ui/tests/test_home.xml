@@ -1,0 +1,18 @@
+<!-- The + button raises the target temperature, up to the limit of the subject -->
+<test>
+	<view extends="home" />
+
+	<steps>
+		<!-- Wait for the show animation -->
+		<wait ms="1000" />
+
+		<subject_set subject="target_temp" value="29" />
+		<click_on name="plus" />
+		<wait ms="50" />
+		<subject_compare subject="target_temp" value="30" />
+
+		<click_on name="plus" />
+		<wait ms="50" />
+		<subject_compare subject="target_temp" value="30" />
+	</steps>
+</test>

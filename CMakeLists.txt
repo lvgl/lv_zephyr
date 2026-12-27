@@ -37,6 +37,13 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ui/CMakeLists.txt)
   message(STATUS "Found exported UI project in: ${CMAKE_CURRENT_SOURCE_DIR}/ui")
   # The exported code includes LVGL as "lvgl.h" only with this define.
   zephyr_compile_definitions(LV_LVGL_H_INCLUDE_SIMPLE)
+  # Pass the UI target chosen in Kconfig to the UI, so only that one is compiled in.
+  # With CONFIG_UI_TARGET_AUTO nothing is set, and ui/ui.c picks one at start-up.
+  foreach(_target SMALL SQUARE MEDIUM LARGE_PORTRAIT LARGE_LANDSCAPE)
+    if(CONFIG_UI_TARGET_${_target})
+      zephyr_compile_definitions(UI_COMPILE_TARGET=UI_TARGET_${_target})
+    endif()
+  endforeach()
   add_subdirectory(ui)
   # zephyr_interface gives lib-ui LVGL's include paths and Zephyr's flags.
   target_link_libraries(lib-ui PUBLIC zephyr_interface)

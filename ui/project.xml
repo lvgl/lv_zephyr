@@ -1,0 +1,21 @@
+<project name="ui" lvgl_version="9.6.0" theme="simple">
+	<!-- The display sizes this UI supports. `ui.c` picks one of them at start-up.
+	     In the other files, if_target="..." marks what is different per target. -->
+	<targets>
+		<target name="small">
+			<display width="320" height="240" />
+		</target>
+		<target name="square">
+			<display width="400" height="400" />
+		</target>
+		<target name="medium">
+			<display width="800" height="480" />
+		</target>
+		<target name="large_portrait">
+			<display width="480" height="720" />
+		</target>
+		<target name="large_landscape">
+			<display width="1280" height="720" />
+		</target>
+	</targets>
+</project>
